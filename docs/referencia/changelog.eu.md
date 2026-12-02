@@ -4,9 +4,43 @@ DENA dokumentazioaren bertsio-historia.
 
 ---
 
-## v0.5.25 <small>— 2026-11-27</small> { #v0525 }
+## v0.5.30 <small>— 2026-12-02</small> { #v0530 }
 
 !!! success "Oraingoa"
+
+**Pertsonaren semantika osoa (`PERSON_DATA`) eta Garapen-assetak orri berria.**
+
+Pertsonaren semantika (`semantica/data-retrieve/data/persona.md`, ES/EN/EU):
+
+- :material-plus: **Datuaren esparrua (`scope`)**: atal berria lau balio baliodunekin (`WHEN_INDIVIDUAL`, `WHEN_SELF_EMPLOYED`, `WHEN_THIRD_PARTY_EMPLOYED`, `WHEN_PUBLIC_SERVANT`), bakoitza noiz aplikatzen den eta `WHEN_` aurrizkia derrigorrezkoa dela ohartaraziz
+- :material-plus: **`ContactInfo`-ren egitura**: `contactData.dataItems[].data`-ren edukia dokumentatuta, lehen xehetasunik ez zuena:
+    - email kanala (`addr`, `default`, `private`, `usage`, `usageDetails`)
+    - telefono kanala (`number`, `extension`, `type`, `default`, `private`, `usage`, `usageDetails`)
+    - posta-helbidea (`geoPosition`): testu librea, banaketa geografikoa katalogoko `name` eta `oid`-ekin, eskailera, solairua eta atea, jarraibide eleanitzak
+    - koordenatuak (`position2D`): `ETRS89`, `GOOGLE` eta `ED50`-en baliokidetza EPSG kodearekin eta `x` eta `y` nola irakurri
+    - hizkuntza hobetsia eta `private` marka, kontaktu- eta kanal-mailan
+- :material-plus: **Banku-datuak (`bankAccountData`)**: argitu da `data` zuzenean IBANa dela (r01f `FinantialIDs.BankAccountID` mota)
+- :material-refresh: **`lastChangedAt`**: azaldu da DENA-COREk nola erabiltzen duen datua NEW, UPDATED edo UNCHANGED gisa erakusteko, eta UTCn joan behar duela
+- :material-refresh: **JSON adibidea**: `DN99DENATestMockObjFactoryForPersonData` mock factory-ak eraikitzen duen objektu errealarekin ordezkatuta, email batekin, bi telefonorekin, hizkuntza hobetsiarekin eta helbide osoarekin. *Nola irakurri adibidea* atala gehituta eta adibide minimoa kenduta
+- :material-bug: Euskarazko testuaren ortografia zuzenduta (`item`, tilderik gabe)
+
+Garapen-assetak orri berria:
+
+- :material-plus: `assets/desarrollo.md` — **Garapen-assetak**: DENAren Java liburutegi publikoen oinarrizko eskuliburua, bakoitza zer den eta zertarako erabiltzen den (ES/EN/EU):
+    - `dena-common-api`: oinarrizko eredua, mezuen `context`-a eta erreferentziak
+    - `dena-common-interop-api`: interop mezuen egitura komuna
+    - `dena-common-data-api`: Data-Retrieve-rako datu-moten katalogoa
+    - `dena-interop-common-data-test`: testetarako mock factory-ak
+    - r01f (Fabric): oinarrizko frameworka, mota komunak eta JSON serializazioa
+- :material-plus: Laburpen-taula, liburutegien arteko mendekotasun-diagrama, nola lortu (GitHub eta EJIEren Nexusa) eta bakoitzaren Maven mendekotasuna barne
+
+Bertsioak:
+
+- :material-refresh: `dena-common-api`, `dena-common-interop-api`, `dena-common-data-api` eta `dena-interop-common-data-test`-en kode-estekak `PUBLIC-v0.5.30` tagera eguneratuta
+
+---
+
+## v0.5.25 <small>— 2026-11-27</small> { #v0525 }
 
 **Admin Proxy Person-Sync-en instalazio- eta funtzionamendu-gida berria.**
 

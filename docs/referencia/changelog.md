@@ -4,9 +4,43 @@ Historial de versiones de la documentación DENA.
 
 ---
 
-## v0.5.25 <small>— 2026-11-27</small> { #v0525 }
+## v0.5.30 <small>— 2026-12-02</small> { #v0530 }
 
 !!! success "Actual"
+
+**Semántica completa de Persona (`PERSON_DATA`) y nueva página de Assets de desarrollo.**
+
+Semántica de Persona (`semantica/data-retrieve/data/persona.md`, ES/EN/EU):
+
+- :material-plus: **Ámbito del dato (`scope`)**: nueva sección con los cuatro valores válidos (`WHEN_INDIVIDUAL`, `WHEN_SELF_EMPLOYED`, `WHEN_THIRD_PARTY_EMPLOYED`, `WHEN_PUBLIC_SERVANT`), cuándo aplica cada uno y aviso de que el prefijo `WHEN_` es obligatorio
+- :material-plus: **Estructura de `ContactInfo`**: documentado el contenido de `contactData.dataItems[].data`, que antes no tenía detalle:
+    - canal de email (`addr`, `default`, `private`, `usage`, `usageDetails`)
+    - canal de teléfono (`number`, `extension`, `type`, `default`, `private`, `usage`, `usageDetails`)
+    - dirección postal (`geoPosition`): texto libre, desglose geográfico con `name` y `oid` de catálogo, escalera, piso y puerta, indicaciones multiidioma
+    - coordenadas (`position2D`): equivalencia de `ETRS89`, `GOOGLE` y `ED50` con su código EPSG y cómo leer `x` e `y`
+    - idioma preferido y marca `private`, a nivel de contacto y de canal
+- :material-plus: **Datos bancarios (`bankAccountData`)**: aclarado que `data` es directamente el IBAN (tipo r01f `FinantialIDs.BankAccountID`)
+- :material-refresh: **`lastChangedAt`**: explicado cómo lo usa DENA-CORE para mostrar el dato como NEW, UPDATED o UNCHANGED, y que debe ir en UTC
+- :material-refresh: **Ejemplo JSON**: sustituido por el objeto real que construye el mock factory `DN99DENATestMockObjFactoryForPersonData`, con email, dos teléfonos, idioma preferido y dirección completa. Añadido el apartado *Cómo leer el ejemplo* y eliminado el ejemplo mínimo
+- :material-bug: Corregida la ortografía del texto en euskera (`item`, sin tilde)
+
+Nueva página de Assets de desarrollo:
+
+- :material-plus: `assets/desarrollo.md` — **Assets de desarrollo**: manual básico de las librerías Java públicas de DENA, qué es cada una y para qué se usa (ES/EN/EU):
+    - `dena-common-api`: modelo base, `context` de los mensajes y referencias
+    - `dena-common-interop-api`: estructura común de los mensajes interop
+    - `dena-common-data-api`: catálogo de tipos de dato para Data-Retrieve
+    - `dena-interop-common-data-test`: mock factories para tests
+    - r01f (Fabric): framework base, tipos comunes y serialización JSON
+- :material-plus: Incluye una tabla resumen, el diagrama de dependencias entre librerías, cómo obtenerlas (GitHub y Nexus de EJIE) y la dependencia Maven de cada una
+
+Versiones:
+
+- :material-refresh: Enlaces a código de `dena-common-api`, `dena-common-interop-api`, `dena-common-data-api` y `dena-interop-common-data-test` actualizados al tag `PUBLIC-v0.5.30`
+
+---
+
+## v0.5.25 <small>— 2026-11-27</small> { #v0525 }
 
 **Nueva guía de instalación y funcionamiento del Admin Proxy Person-Sync.**
 

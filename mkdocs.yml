@@ -141,6 +141,7 @@ nav:
       - JSON Schema (Mensajes REST): adjuntos/json-schema.md
   - Assets:
       - Person-Sync (instalación y funcionamiento): assets/index.md
+      - Assets de desarrollo: assets/desarrollo.md
   - Ayuda y Referencia:
       - Preguntas Frecuentes: referencia/faq.md
       - Resolver Problemas: referencia/troubleshooting.md
@@ -225,6 +226,25 @@ plugins:
             'Consulta de Personas (Head)': Person Query (Head)
             'Consulta de Personas (Search)': Person Query (Search)
             Semántica: Semantics
+            Guía de Implementación: Implementation Guide
+            Validaciones: Validations
+            Errores y Troubleshooting: Errors & Troubleshooting
+            Snippets de Código: Code Snippets
+            Tipos de Datos: Data Types
+            Modelo SRMD Item: SRMD Item Model
+            Endpoint Push: Push Endpoint
+            'Endpoint Pull (Create Job)': 'Pull Endpoint (Create Job)'
+            'Endpoint Pull (Get Job)': 'Pull Endpoint (Get Job)'
+            'Endpoint Pull (Fetch Bespoke)': 'Pull Endpoint (Fetch Bespoke)'
+            'Endpoint Pull (Fetch Pregen)': 'Pull Endpoint (Fetch Pregen)'
+            Modelo Export Spec: Export Spec Model
+            Modelo Person Hashes: Person Hashes Model
+            Semántica Base: Base Semantics
+            Consentimientos: Consents
+            Modelos: Models
+            'Status (Respuesta)': 'Status (Response)'
+            Tipos de Mensaje: Message Types
+            Tipos Sync: Sync Types
             Tipos de Datos Disponibles: Available Data Types
             Campos Comunes: Common Fields
             Cita: Appointment
@@ -256,6 +276,7 @@ plugins:
             Documentos (PDF): Documents (PDF)
             'JSON Schema (Mensajes REST)': 'JSON Schema (REST Messages)'
             'Person-Sync (instalación y funcionamiento)': 'Person-Sync (installation and operation)'
+            Assets de desarrollo: Development assets
             Ayuda y Referencia: Help & Reference
             Preguntas Frecuentes: FAQ
             Resolver Problemas: Troubleshooting
@@ -289,6 +310,27 @@ plugins:
             'Consulta de Personas (Head)': Pertsonen Kontsulta (Head)
             'Consulta de Personas (Search)': Pertsonen Kontsulta (Search)
             Semántica: Semantika
+            Guía de Implementación: Inplementazio Gida
+            Validaciones: Balidazioak
+            Errores y Troubleshooting: Erroreak eta Arazoen Konponketa
+            Snippets de Código: Kode Snippetak
+            Tipos de Datos: Datu Motak
+            Modelo SRMD Item: SRMD Item Eredua
+            Pop Message After Sync: Sinkronizazio Osteko Pop Mezua
+            Endpoint Push: Push Endpoint
+            'Endpoint Pull (Create Job)': 'Pull Endpoint (Job-a sortu)'
+            'Endpoint Pull (Get Job)': 'Pull Endpoint (Job-a lortu)'
+            'Endpoint Pull (Fetch Bespoke)': 'Pull Endpoint (Bespoke deskargatu)'
+            'Endpoint Pull (Fetch Pregen)': 'Pull Endpoint (Pregen deskargatu)'
+            Modelo Export Spec: Export Spec Eredua
+            Modelo Person Hashes: Person Hashes Eredua
+            Semántica Base: Oinarrizko Semantika
+            HTTP Headers: HTTP Goiburuak
+            Consentimientos: Baimenak
+            Modelos: Ereduak
+            'Status (Respuesta)': 'Status (Erantzuna)'
+            Tipos de Mensaje: Mezu Motak
+            Tipos Sync: Sync Motak
             Tipos de Datos Disponibles: Datu Mota Eskuragarriak
             Campos Comunes: Eremu Komunak
             Cita: Hitzordua
@@ -320,6 +362,7 @@ plugins:
             Documentos (PDF): Dokumentuak (PDF)
             'JSON Schema (Mensajes REST)': 'JSON Schema (REST Mezuak)'
             'Person-Sync (instalación y funcionamiento)': 'Person-Sync (instalazioa eta funtzionamendua)'
+            Assets de desarrollo: Garapen-assetak
             Ayuda y Referencia: Laguntza eta Erreferentzia
             Preguntas Frecuentes: Ohiko Galderak
             Resolver Problemas: Arazoen Konponketa

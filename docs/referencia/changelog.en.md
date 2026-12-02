@@ -4,9 +4,43 @@ DENA documentation version history.
 
 ---
 
-## v0.5.25 <small>— 2026-11-27</small> { #v0525 }
+## v0.5.30 <small>— 2026-12-02</small> { #v0530 }
 
 !!! success "Current"
+
+**Full Person semantics (`PERSON_DATA`) and new Development assets page.**
+
+Person semantics (`semantica/data-retrieve/data/persona.md`, ES/EN/EU):
+
+- :material-plus: **Scope of the data (`scope`)**: new section with the four valid values (`WHEN_INDIVIDUAL`, `WHEN_SELF_EMPLOYED`, `WHEN_THIRD_PARTY_EMPLOYED`, `WHEN_PUBLIC_SERVANT`), when each one applies and a warning that the `WHEN_` prefix is mandatory
+- :material-plus: **`ContactInfo` structure**: documented the content of `contactData.dataItems[].data`, which had no detail before:
+    - email channel (`addr`, `default`, `private`, `usage`, `usageDetails`)
+    - phone channel (`number`, `extension`, `type`, `default`, `private`, `usage`, `usageDetails`)
+    - postal address (`geoPosition`): free text, geographic breakdown with catalogue `name` and `oid`, staircase, floor and door, multilingual directions
+    - coordinates (`position2D`): mapping of `ETRS89`, `GOOGLE` and `ED50` to their EPSG code and how to read `x` and `y`
+    - preferred language and `private` flag, at contact and channel level
+- :material-plus: **Bank data (`bankAccountData`)**: clarified that `data` is the IBAN itself (r01f type `FinantialIDs.BankAccountID`)
+- :material-refresh: **`lastChangedAt`**: explained how DENA-CORE uses it to show the data as NEW, UPDATED or UNCHANGED, and that it must be in UTC
+- :material-refresh: **JSON example**: replaced by the real object built by the mock factory `DN99DENATestMockObjFactoryForPersonData`, with email, two phones, preferred language and full address. Added the *How to read the example* section and removed the minimal example
+- :material-bug: Fixed spelling in the Basque text (`item`, without accent)
+
+New Development assets page:
+
+- :material-plus: `assets/desarrollo.md` — **Development assets**: basic guide to DENA's public Java libraries, what each one is and what it is used for (ES/EN/EU):
+    - `dena-common-api`: base model, message `context` and references
+    - `dena-common-interop-api`: common structure of interop messages
+    - `dena-common-data-api`: data type catalogue for Data-Retrieve
+    - `dena-interop-common-data-test`: mock factories for tests
+    - r01f (Fabric): base framework, common types and JSON serialization
+- :material-plus: Includes a summary table, the dependency diagram between libraries, how to get them (GitHub and EJIE Nexus) and the Maven dependency for each one
+
+Versions:
+
+- :material-refresh: Code links for `dena-common-api`, `dena-common-interop-api`, `dena-common-data-api` and `dena-interop-common-data-test` updated to tag `PUBLIC-v0.5.30`
+
+---
+
+## v0.5.25 <small>— 2026-11-27</small> { #v0525 }
 
 **New installation and operation guide for the Admin Proxy Person-Sync.**
 
