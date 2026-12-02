@@ -55,7 +55,7 @@ When you declare one, Maven brings in the ones it needs. In most cases it is eno
 ## How to get them
 
 - **Source code:** on [GitHub DENA-Euskadi](https://github.com/DENA-Euskadi). Each library has its own repository, linked in its section.
-- **Maven artifacts:** in the EJIE Nexus. Set it up as explained in [Installation · Configure Maven](../guia-inicio/instalacion.md#2-configure-maven).
+- **Maven artifacts:** in the EJIE public repository: [https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/](https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/).
 - **Requirements:** Java {{ dena.java_version }} and Maven {{ dena.maven_version }}.
 
 Use the same version for all DENA libraries:
@@ -112,11 +112,26 @@ More detail: [Base semantics](../semantica/semantica-base/index.md).
 
 **What it is.** The **catalogue of data types** an administration can return to DENA: records, notifications, payments, appointments, person data, credentials, enrollments, etc.
 
-**What it is used for.** To create in Java the data you return in a [Data-Retrieve](../operativas/data-retrieve.md), with the fields and values DENA expects. There is one module per data type: add only the ones your administration serves. Each type has its own page under *Semantics › Data-Retrieve* (for example, [Person](../semantica/data-retrieve/data/persona.md)).
+**What it is used for.** To create in Java the data you return in a [Data-Retrieve](../operativas/data-retrieve.md), with the fields and values DENA expects. There is one module per data type. Each type has its own page under *Semantics › Data-Retrieve* (for example, [Person](../semantica/data-retrieve/data/persona.md)).
 
-Example for an administration that serves records and payments:
+Available modules:
 
 ```xml
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIPaymentModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIAdministrativeNoticeModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
 <dependency>
     <groupId>dena.api.common.data</groupId>
     <artifactId>denaCommonDataAPIAdministrativeServicesModelClasses</artifactId>
@@ -124,7 +139,37 @@ Example for an administration that serves records and payments:
 </dependency>
 <dependency>
     <groupId>dena.api.common.data</groupId>
-    <artifactId>denaCommonDataAPIPaymentModelClasses</artifactId>
+    <artifactId>denaCommonDataAPIScheduleModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIPersonDataModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIPersonCredentialModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIEconomicBenefitModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIAdministrativeLedgerModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIAdministrativePersonRegisterModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIPersonEnrollmentModelClasses</artifactId>
     <version>${dena.version}</version>
 </dependency>
 ```

@@ -32,7 +32,7 @@ New Development assets page:
     - `dena-common-data-api`: data type catalogue for Data-Retrieve
     - `dena-interop-common-data-test`: mock factories for tests
     - r01f (Fabric): base framework, common types and JSON serialization
-- :material-plus: Includes a summary table, the dependency diagram between libraries, how to get them (GitHub and EJIE Nexus) and the Maven dependency for each one
+- :material-plus: Includes a summary table, the dependency diagram between libraries, how to get them (GitHub and EJIE public Maven repository) and the Maven dependency for each one
 
 Versions:
 

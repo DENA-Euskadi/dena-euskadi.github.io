@@ -32,7 +32,7 @@ Nueva página de Assets de desarrollo:
     - `dena-common-data-api`: catálogo de tipos de dato para Data-Retrieve
     - `dena-interop-common-data-test`: mock factories para tests
     - r01f (Fabric): framework base, tipos comunes y serialización JSON
-- :material-plus: Incluye una tabla resumen, el diagrama de dependencias entre librerías, cómo obtenerlas (GitHub y Nexus de EJIE) y la dependencia Maven de cada una
+- :material-plus: Incluye una tabla resumen, el diagrama de dependencias entre librerías, cómo obtenerlas (GitHub y repositorio Maven público de EJIE) y la dependencia Maven de cada una
 
 Versiones:
 

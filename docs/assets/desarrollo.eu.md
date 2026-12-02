@@ -55,7 +55,7 @@ Bat deklaratzean, Mavenek behar dituenak ekartzen ditu. Kasu gehienetan, nahikoa
 ## Nola lortu
 
 - **Iturburu-kodea:** [GitHub DENA-Euskadi](https://github.com/DENA-Euskadi)-n. Liburutegi bakoitzak bere biltegia du, bere atalean estekatuta.
-- **Maven artefaktuak:** EJIEren Nexusean. Konfiguratu [Instalazioa · Maven konfiguratu](../guia-inicio/instalacion.md#2-maven-konfiguratu) atalean azaltzen den bezala.
+- **Maven artefaktuak:** EJIEren biltegi publikoan: [https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/](https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/).
 - **Eskakizunak:** Java {{ dena.java_version }} eta Maven {{ dena.maven_version }}.
 
 Erabili bertsio bera DENA liburutegi guztietarako:
@@ -112,11 +112,26 @@ Xehetasun gehiago: [Oinarrizko semantika](../semantica/semantica-base/index.md).
 
 **Zer da.** Administrazio batek DENAri itzul diezazkiokeen **datu-moten katalogoa**: espedienteak, jakinarazpenak, ordainketak, hitzorduak, pertsonaren datuak, egiaztagiriak, matrikulak, etab.
 
-**Zertarako erabiltzen da.** [Data-Retrieve](../operativas/data-retrieve.md) batean itzultzen dituzun datuak Javan sortzeko, DENAk espero dituen eremu eta balioekin. Datu-mota bakoitzeko modulu bat dago: gehitu zure administrazioak zerbitzatzen dituenak bakarrik. Mota bakoitzak bere orria du *Semantika › Data-Retrieve* atalean (adibidez, [Pertsona](../semantica/data-retrieve/data/persona.md)).
+**Zertarako erabiltzen da.** [Data-Retrieve](../operativas/data-retrieve.md) batean itzultzen dituzun datuak Javan sortzeko, DENAk espero dituen eremu eta balioekin. Datu-mota bakoitzeko modulu bat dago. Mota bakoitzak bere orria du *Semantika › Data-Retrieve* atalean (adibidez, [Pertsona](../semantica/data-retrieve/data/persona.md)).
 
-Espedienteak eta ordainketak zerbitzatzen dituen administrazio baten adibidea:
+Modulu eskuragarriak:
 
 ```xml
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIPaymentModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIAdministrativeNoticeModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
 <dependency>
     <groupId>dena.api.common.data</groupId>
     <artifactId>denaCommonDataAPIAdministrativeServicesModelClasses</artifactId>
@@ -124,7 +139,37 @@ Espedienteak eta ordainketak zerbitzatzen dituen administrazio baten adibidea:
 </dependency>
 <dependency>
     <groupId>dena.api.common.data</groupId>
-    <artifactId>denaCommonDataAPIPaymentModelClasses</artifactId>
+    <artifactId>denaCommonDataAPIScheduleModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIPersonDataModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIPersonCredentialModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIEconomicBenefitModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIAdministrativeLedgerModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIAdministrativePersonRegisterModelClasses</artifactId>
+    <version>${dena.version}</version>
+</dependency>
+<dependency>
+    <groupId>dena.api.common.data</groupId>
+    <artifactId>denaCommonDataAPIPersonEnrollmentModelClasses</artifactId>
     <version>${dena.version}</version>
 </dependency>
 ```

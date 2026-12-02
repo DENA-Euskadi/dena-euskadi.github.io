@@ -32,7 +32,7 @@ Garapen-assetak orri berria:
     - `dena-common-data-api`: Data-Retrieve-rako datu-moten katalogoa
     - `dena-interop-common-data-test`: testetarako mock factory-ak
     - r01f (Fabric): oinarrizko frameworka, mota komunak eta JSON serializazioa
-- :material-plus: Laburpen-taula, liburutegien arteko mendekotasun-diagrama, nola lortu (GitHub eta EJIEren Nexusa) eta bakoitzaren Maven mendekotasuna barne
+- :material-plus: Laburpen-taula, liburutegien arteko mendekotasun-diagrama, nola lortu (GitHub eta EJIEren Maven biltegi publikoa) eta bakoitzaren Maven mendekotasuna barne
 
 Bertsioak:
 
