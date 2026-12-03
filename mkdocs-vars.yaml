@@ -40,6 +40,13 @@ repos:
   interop_test_tree: "https://github.com/DENA-Euskadi/dena-interop-common-data-test/tree/PUBLIC-v0.5.30"
   interop_test_blob: "https://github.com/DENA-Euskadi/dena-interop-common-data-test/blob/PUBLIC-v0.5.30"
   
+  # Release descargable del Admin Proxy Person-Sync (assets/index.md)
+  person_sync_proxy_version: "v0.5.30"
+  person_sync_proxy_release: "https://github.com/DENA-Euskadi/dena-admin-proxy-person-sync-rest/releases/tag/v0.5.30"
+  
+  # Repositorio Maven público de EJIE con las librerías DENA y r01f (assets/desarrollo.md)
+  maven_public_releases: "https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/"
+  
   # Para clones
   docs_clone: "https://github.com/DENA-Euskadi/dena-common-docs.git"
   conx_test_clone: "https://github.com/DENA-Euskadi/dena-admin-conx-test.git"

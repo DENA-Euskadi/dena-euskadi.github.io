@@ -22,7 +22,6 @@ Person semantics (`semantica/data-retrieve/data/persona.md`, ES/EN/EU):
 - :material-plus: **Bank data (`bankAccountData`)**: clarified that `data` is the IBAN itself (r01f type `FinantialIDs.BankAccountID`)
 - :material-refresh: **`lastChangedAt`**: explained how DENA-CORE uses it to show the data as NEW, UPDATED or UNCHANGED, and that it must be in UTC
 - :material-refresh: **JSON example**: replaced by the real object built by the mock factory `DN99DENATestMockObjFactoryForPersonData`, with email, two phones, preferred language and full address. Added the *How to read the example* section and removed the minimal example
-- :material-bug: Fixed spelling in the Basque text (`item`, without accent)
 
 New Development assets page:
 
@@ -37,6 +36,7 @@ New Development assets page:
 Versions:
 
 - :material-refresh: Code links for `dena-common-api`, `dena-common-interop-api`, `dena-common-data-api` and `dena-interop-common-data-test` updated to tag `PUBLIC-v0.5.30`
+- :material-download: `assets/index.md` — Admin Proxy Person-Sync download link updated to release [`v0.5.30`](https://github.com/DENA-Euskadi/dena-admin-proxy-person-sync-rest/releases/tag/v0.5.30)
 
 ---
 

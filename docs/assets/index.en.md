@@ -2,7 +2,7 @@
 
 The **Admin Proxy Person-Sync** is a component (`.jar` or `.war`) you install in your administration to keep an **always up-to-date local copy of DENA's persons**, without programming the [Person-Sync](../operativas/person-sync.md) integration yourself.
 
-**Download:** [:octicons-download-24: dena-admin-proxy-person-sync-rest · v0.5.25](https://github.com/DENA-Euskadi/dena-admin-proxy-person-sync-rest/releases/tag/v0.5.25)
+**Download:** [:octicons-download-24: dena-admin-proxy-person-sync-rest · {{ repos.person_sync_proxy_version }}]({{ repos.person_sync_proxy_release }})
 
 ---
 
@@ -88,7 +88,7 @@ The *watermark*, the timestamp up to which your data is synchronised, decides wh
 
 ## Installation
 
-**Download:** [:octicons-download-24: dena-admin-proxy-person-sync-rest · v0.5.25](https://github.com/DENA-Euskadi/dena-admin-proxy-person-sync-rest/releases/tag/v0.5.25)
+**Download:** [:octicons-download-24: dena-admin-proxy-person-sync-rest · {{ repos.person_sync_proxy_version }}]({{ repos.person_sync_proxy_release }})
 
 It is delivered in two equivalent formats. Choose one:
 

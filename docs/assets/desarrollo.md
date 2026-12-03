@@ -55,7 +55,7 @@ Al declarar una, Maven trae las que necesita. En la mayoría de los casos basta 
 ## Cómo obtenerlas
 
 - **Código fuente:** en [GitHub DENA-Euskadi](https://github.com/DENA-Euskadi). Cada librería tiene su repositorio, enlazado en su sección.
-- **Artefactos Maven:** en el repositorio público de EJIE: [https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/](https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/).
+- **Artefactos Maven:** en el repositorio público de EJIE: [{{ repos.maven_public_releases }}]({{ repos.maven_public_releases }}).
 - **Requisitos:** Java {{ dena.java_version }} y Maven {{ dena.maven_version }}.
 
 Usa la misma versión para todas las librerías DENA:

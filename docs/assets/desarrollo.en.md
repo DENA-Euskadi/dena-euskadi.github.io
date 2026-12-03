@@ -55,7 +55,7 @@ When you declare one, Maven brings in the ones it needs. In most cases it is eno
 ## How to get them
 
 - **Source code:** on [GitHub DENA-Euskadi](https://github.com/DENA-Euskadi). Each library has its own repository, linked in its section.
-- **Maven artifacts:** in the EJIE public repository: [https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/](https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/).
+- **Maven artifacts:** in the EJIE public repository: [{{ repos.maven_public_releases }}]({{ repos.maven_public_releases }}).
 - **Requirements:** Java {{ dena.java_version }} and Maven {{ dena.maven_version }}.
 
 Use the same version for all DENA libraries:

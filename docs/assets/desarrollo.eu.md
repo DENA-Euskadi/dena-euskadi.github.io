@@ -55,7 +55,7 @@ Bat deklaratzean, Mavenek behar dituenak ekartzen ditu. Kasu gehienetan, nahikoa
 ## Nola lortu
 
 - **Iturburu-kodea:** [GitHub DENA-Euskadi](https://github.com/DENA-Euskadi)-n. Liburutegi bakoitzak bere biltegia du, bere atalean estekatuta.
-- **Maven artefaktuak:** EJIEren biltegi publikoan: [https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/](https://bin.alm80.itbatera.euskadi.eus/repository/maven-public-releases/).
+- **Maven artefaktuak:** EJIEren biltegi publikoan: [{{ repos.maven_public_releases }}]({{ repos.maven_public_releases }}).
 - **Eskakizunak:** Java {{ dena.java_version }} eta Maven {{ dena.maven_version }}.
 
 Erabili bertsio bera DENA liburutegi guztietarako:
