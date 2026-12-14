@@ -103,6 +103,7 @@ Ademas del token, cada llamada a DENA debe incluir cabeceras de seguridad que ga
 |---|---|---|
 | `Authorization` | Token JWT obtenido en el paso anterior | `Bearer eyJhbGciOiJSUzI1NiIs...` |
 | `Content-Type` | Tipo de contenido | `application/json` |
+| `Content-Digest` | Hash SHA-256 del body, codificado en Base64. Complementa `X-DENA-Data-Digest` | `SHA-256=:Rp/u+lTGp+VLFBrJGpC3BPw5Gf...=:` |
 | `X-DENA-Message-Correlation-Id` | UUID unico generado por tu sistema para esta peticion. Se mantiene en todo el flujo para trazabilidad | `db761b72-1634-4fb0-b7f1-3c1ebbdbb1eb` |
 | `X-DENA-This-TimeStamp` | Instante EPOCH (milisegundos) en el que tu sistema inicia la peticion | `1724500500000` |
 | `X-DENA-Data-Digest` | Hash SHA-256 de la concatenación `timestamp + correlationId + body`, codificado en Base64 (ver generación más abajo) | `SHA-256=:Rp/u+lTGp+VLFBrJGpC3BPw5Gf...=:` |
@@ -112,7 +113,6 @@ Ademas del token, cada llamada a DENA debe incluir cabeceras de seguridad que ga
 
 | Header | Descripcion | Ejemplo |
 |---|---|---|
-| `Content-Digest` | Hash SHA-256 del body, codificado en Base64. Complementa `X-DENA-Data-Digest` | `SHA-256=:Rp/u+lTGp+VLFBrJGpC3BPw5Gf...=:` |
 | `X-DENA-Origin-TimeStamp` | Instante EPOCH del inicio del flujo en el componente original. Se conserva inalterado entre componentes | `1724500500000` |
 | `User-Agent` | Identificacion de tu sistema. Formato recomendado: `AdminX/<ver> <modulo>/<ver> (soporte@admin.eus)` | `MiAdmin/1.0 srmd-sender/1.0 (soporte@miadmin.eus)` |
 

@@ -103,6 +103,7 @@ Tokenaz gain, DENA-ri egindako dei bakoitzak segurtasun-goiburuak sartu behar di
 |---|---|---|
 | `Authorization` | Aurreko urratsean lortutako JWT tokena | `Bearer eyJhbGciOiJSUzI1NiIs...` |
 | `Content-Type` | Eduki-mota | `application/json` |
+| `Content-Digest` | Body-aren SHA-256 hash-a, Base64 formatuan kodifikatua. `X-DENA-Data-Digest` osatzen du | `SHA-256=:Rp/u+lTGp+VLFBrJGpC3BPw5Gf...=:` |
 | `X-DENA-Message-Correlation-Id` | Zure sistemak eskaera honetarako sortutako UUID bakarra. Fluxu osoan mantentzen da trazabilitaterako | `db761b72-1634-4fb0-b7f1-3c1ebbdbb1eb` |
 | `X-DENA-This-TimeStamp` | Zure sistemak eskaera abiarazten duen EPOCH unea (milisegundotan) | `1724500500000` |
 | `X-DENA-Data-Digest` | `timestamp + correlationId + body` kateaketaren SHA-256 hash-a, Base64 formatuan kodifikatua (ikus beheko sorkuntza) | `SHA-256=:Rp/u+lTGp+VLFBrJGpC3BPw5Gf...=:` |
@@ -112,7 +113,6 @@ Tokenaz gain, DENA-ri egindako dei bakoitzak segurtasun-goiburuak sartu behar di
 
 | Header | Deskribapena | Adibidea |
 |---|---|---|
-| `Content-Digest` | Body-aren SHA-256 hash-a, Base64 formatuan kodifikatua. `X-DENA-Data-Digest` osatzen du | `SHA-256=:Rp/u+lTGp+VLFBrJGpC3BPw5Gf...=:` |
 | `X-DENA-Origin-TimeStamp` | Jatorrizko osagaian fluxua hasi zen EPOCH unea. Osagaien artean aldatu gabe mantentzen da | `1724500500000` |
 | `User-Agent` | Zure sistemaren identifikazioa. Gomendatutako formatua: `AdminX/<bert> <modulua>/<bert> (laguntza@admin.eus)` | `NireAdmin/1.0 srmd-sender/1.0 (laguntza@nireadmin.eus)` |
 
