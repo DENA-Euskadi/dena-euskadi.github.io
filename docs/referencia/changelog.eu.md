@@ -8,7 +8,7 @@ DENA dokumentazioaren bertsio-historia.
 
 !!! success "Oraingoa"
 
-**Pertsonaren semantika osoa (`PERSON_DATA`) eta Garapen-assetak orri berria.**
+**Pertsonaren semantika osoa (`PERSON_DATA`), Garapen-assetak orri berria eta Person Push-en kontratua zuzenduta.**
 
 Pertsonaren semantika (`semantica/data-retrieve/data/persona.md`, ES/EN/EU):
 
@@ -32,6 +32,16 @@ Garapen-assetak orri berria:
     - `dena-interop-common-data-test`: testetarako mock factory-ak
     - r01f (Fabric): oinarrizko frameworka, mota komunak eta JSON serializazioa
 - :material-plus: Laburpen-taula, liburutegien arteko mendekotasun-diagrama, nola lortu (GitHub eta EJIEren Maven biltegi publikoa) eta bakoitzaren Maven mendekotasuna barne
+
+Endpoint Person Push to Admin (`semantica/person-sync/endpoints/push/endpoint-person-push-to-admin.md`, ES/EN/EU):
+
+- :material-bug: **Eskaeraren gorputza**: administrazioak benetan jasotzen duen mezura zuzenduta (`DN00PersonInteropPushToAdminNotificationMessage`): `context` + `payload`, `syncData` eta `person`-ekin. `dataOriginConfigForDataTypeInAdmin` + `notification` formatua kenduta, DENAren barne-mezu bat baita. Adibidea sandboxeko benetako batekin ordezkatuta
+- :material-bug: **`person`**: izena eta abizenak `fullName` barruan (`name`, `surname`, `surname2`); argitu da `person` ez dela `DELETED`-etan bidaltzen eta zein eremu diren DENAren barnekoak (`entityVersion`, `numericId`, `personLastUpdateAt`, `trackingInfo`)
+- :material-bug: **Gertaerak**: `CREATED`, `UPDATED` eta `DELETED` bakarrik. `ID_CHANGED` kenduta: NAN-aldaketa bat `UPDATED` gisa iristen da, `id` berriarekin eta `oid` berarekin
+- :material-bug: **`personHashes`**: aukerako bihurtu da (baliteke ez etortzea)
+- :material-bug: **Erantzuna**: `2xx` bat bakarrik da arrakasta; beste edozein kode, `4xx`-ak barne, berriro saiatzen da. `404` kenduta kodeen taulatik eta `{ error, message }` errore-gorputza, benetako `PERSON_PUSH_TO_ADMIN_RESP` erantzunarekin ordezkatuta. `401` / `403`-ren azalpena gehituta
+- :material-plus: **Atal berriak**: *Noiz bidaltzen da?* (gertaerak, `person-sync` konfiguratuta duten administrazioak, bidalketa asinkronoa), *Goiburuak* (`Authorization`, `X-DENA-*`, `Content-Digest`) eta *Berriro saiatzeak eta denborak* (10 s saiakera bakoitzeko, gehienez 3 HTTP saiakera, gehienez 5 prozesatze)
+- :material-refresh: **Autentifikazioa**: onartutako mekanismoak (OAuth2, Bearer eta Basic). Egiaztapen-zerrenda eguneratuta: 10 s baino gutxiagoan erantzun (lehen 30 s) eta `correlationId` erregistratu
 
 Bertsioak:
 

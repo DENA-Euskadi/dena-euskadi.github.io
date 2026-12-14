@@ -8,7 +8,7 @@ DENA documentation version history.
 
 !!! success "Current"
 
-**Full Person semantics (`PERSON_DATA`) and new Development assets page.**
+**Full Person semantics (`PERSON_DATA`), new Development assets page and corrected Person Push contract.**
 
 Person semantics (`semantica/data-retrieve/data/persona.md`, ES/EN/EU):
 
@@ -32,6 +32,16 @@ New Development assets page:
     - `dena-interop-common-data-test`: mock factories for tests
     - r01f (Fabric): base framework, common types and JSON serialization
 - :material-plus: Includes a summary table, the dependency diagram between libraries, how to get them (GitHub and EJIE public Maven repository) and the Maven dependency for each one
+
+Endpoint Person Push to Admin (`semantica/person-sync/endpoints/push/endpoint-person-push-to-admin.md`, ES/EN/EU):
+
+- :material-bug: **Request body**: corrected to the message the administration actually receives (`DN00PersonInteropPushToAdminNotificationMessage`): `context` + `payload` with `syncData` and `person`. Removed the `dataOriginConfigForDataTypeInAdmin` + `notification` format, which is an internal DENA message. Example replaced by a real one from the sandbox
+- :material-bug: **`person`**: name and surnames inside `fullName` (`name`, `surname`, `surname2`); clarified that `person` is not sent in `DELETED` and which fields are internal to DENA (`entityVersion`, `numericId`, `personLastUpdateAt`, `trackingInfo`)
+- :material-bug: **Events**: only `CREATED`, `UPDATED` and `DELETED`. Removed `ID_CHANGED`: a NIF change arrives as an `UPDATED` with the new `id` and the same `oid`
+- :material-bug: **`personHashes`**: now optional (may be absent)
+- :material-bug: **Response**: only a `2xx` is success; any other code, including `4xx`, is retried. Removed `404` from the codes table and the `{ error, message }` error body, replaced by the real `PERSON_PUSH_TO_ADMIN_RESP` response. Added the explanation of `401` / `403`
+- :material-plus: **New sections**: *When is it sent?* (events, administrations with `person-sync` configured, asynchronous sending), *Headers* (`Authorization`, `X-DENA-*`, `Content-Digest`) and *Retries and timing* (10 s per attempt, up to 3 HTTP attempts, maximum 5 processings)
+- :material-refresh: **Authentication**: supported mechanisms (OAuth2, Bearer and Basic). Checklist updated: respond in less than 10 s (previously 30 s) and log the `correlationId`
 
 Versions:
 

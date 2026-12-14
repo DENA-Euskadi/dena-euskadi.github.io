@@ -8,7 +8,7 @@ Historial de versiones de la documentación DENA.
 
 !!! success "Actual"
 
-**Semántica completa de Persona (`PERSON_DATA`) y nueva página de Assets de desarrollo.**
+**Semántica completa de Persona (`PERSON_DATA`), nueva página de Assets de desarrollo y contrato del Person Push corregido.**
 
 Semántica de Persona (`semantica/data-retrieve/data/persona.md`, ES/EN/EU):
 
@@ -32,6 +32,16 @@ Nueva página de Assets de desarrollo:
     - `dena-interop-common-data-test`: mock factories para tests
     - r01f (Fabric): framework base, tipos comunes y serialización JSON
 - :material-plus: Incluye una tabla resumen, el diagrama de dependencias entre librerías, cómo obtenerlas (GitHub y repositorio Maven público de EJIE) y la dependencia Maven de cada una
+
+Endpoint Person Push to Admin (`semantica/person-sync/endpoints/push/endpoint-person-push-to-admin.md`, ES/EN/EU):
+
+- :material-bug: **Cuerpo de la petición**: corregido al mensaje que recibe realmente la administración (`DN00PersonInteropPushToAdminNotificationMessage`): `context` + `payload` con `syncData` y `person`. Eliminado el formato `dataOriginConfigForDataTypeInAdmin` + `notification`, que es un mensaje interno de DENA. Ejemplo sustituido por uno real del sandbox
+- :material-bug: **`person`**: nombre y apellidos dentro de `fullName` (`name`, `surname`, `surname2`); aclarado que `person` no viene en los `DELETED` y qué campos son internos de DENA (`entityVersion`, `numericId`, `personLastUpdateAt`, `trackingInfo`)
+- :material-bug: **Eventos**: solo `CREATED`, `UPDATED` y `DELETED`. Eliminado `ID_CHANGED`: un cambio de NIF llega como `UPDATED` con el nuevo `id` y el mismo `oid`
+- :material-bug: **`personHashes`**: pasa a opcional (puede no venir)
+- :material-bug: **Respuesta**: solo un `2xx` es éxito; cualquier otro código, incluidos los `4xx`, se reintenta. Eliminado el `404` de la tabla de códigos y el cuerpo de error `{ error, message }`, sustituido por la respuesta real `PERSON_PUSH_TO_ADMIN_RESP`. Añadida la explicación de los `401` / `403`
+- :material-plus: **Nuevas secciones**: *¿Cuándo se envía?* (eventos, administraciones con `person-sync` configurado, envío asíncrono), *Cabeceras* (`Authorization`, `X-DENA-*`, `Content-Digest`) y *Reintentos y tiempos* (10 s por intento, hasta 3 intentos HTTP, máximo 5 procesamientos)
+- :material-refresh: **Autenticación**: mecanismos admitidos (OAuth2, Bearer y Basic). Checklist actualizado: responder en menos de 10 s (antes 30 s) y registrar el `correlationId`
 
 Versiones:
 

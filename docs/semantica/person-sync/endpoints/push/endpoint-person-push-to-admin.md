@@ -6,14 +6,14 @@ Este documento describe **qué debe implementar tu administración** para recibi
 
 ## ¿Quién llama a quién?
 
-En el Push, **DENA-CORE actúa como cliente HTTP** y tu administración como servidor:
+En el Push, **DENA actúa como cliente HTTP** y tu administración como servidor:
 
 ``` mermaid
 sequenceDiagram
-    participant DENA as CORE DENA (cliente)
+    participant DENA as DENA (cliente)
     participant Admin as Tu administración (servidor)
 
-    Note over DENA: Se registra / cambia / elimina una persona
+    Note over DENA: Se registra / modifica / elimina una persona
     DENA->>Admin: POST <tu-url-configurada> (body JSON con el cambio)
     Admin->>Admin: Procesa el cambio (alta / actualización / borrado)
     Admin-->>DENA: 200 OK
@@ -21,98 +21,163 @@ sequenceDiagram
 
 !!! important "No hay una ruta fija predefinida"
 
-    DENA **no impone** un path concreto para tu endpoint. Tu administración expone el endpoint en **la URL que hayas configurado** en DENA para tu conector (o para el acceso directo, en entornos de desarrollo). DENA hará el `POST` contra **esa** URL.
+    DENA **no impone** un path concreto para tu endpoint. Tu administración expone el endpoint en **la URL que hayas configurado** en DENA. DENA hará el `POST` contra **esa** URL.
 
     Lo único que DENA exige es que la URL acepte un `POST` con `Content-Type: application/json` y responda con el código de estado HTTP adecuado.
 
 ---
 
+## ¿Cuándo se envía?
+
+- DENA envía una notificación cuando una persona se **crea** (`CREATED`), se **modifica** (`UPDATED`) o se **elimina** (`DELETED`).
+- Solo la reciben las administraciones que tienen configurado en DENA el origen de datos de **sincronización de personas** (`person-sync`).
+- El envío es **asíncrono**: DENA registra el cambio y un proceso periódico lo envía poco después. No es inmediato.
+
+---
+
 ## Petición (Request)
 
-DENA envía un `POST` cuyo cuerpo es un objeto `DN00PersonSyncPushToAdminFromCOREToConnectorInternalSide` (`@MarshallType(as="personSyncPushToAdminFromCOREToConnectorInternalSide")`), con la configuración de origen y la **notificación** que contiene los datos de la persona:
+### Cabeceras
+
+| Cabecera | Descripción |
+|----------|-------------|
+| `Content-Type` | Siempre `application/json` |
+| `Authorization` | Solo si tu administración tiene seguridad configurada (ver [Autenticación](#autenticacion)) |
+| `X-DENA-Message-Correlation-Id` | Identificador de la notificación. Es el mismo valor que `context.message.correlationId` |
+| `X-DENA-This-TimeStamp` | Instante del envío (milisegundos *epoch*) |
+| `X-DENA-Origin-TimeStamp` | Instante de origen del mensaje (milisegundos *epoch*) |
+| `X-DENA-Data-Digest` | Huella SHA-256 de `X-DENA-This-TimeStamp` + `X-DENA-Message-Correlation-Id` + cuerpo |
+| `Content-Digest` | Huella SHA-256 del cuerpo |
+
+Las cabeceras de huella (`*-Digest`) permiten comprobar que el cuerpo no se ha alterado. Validarlas es opcional.
+
+### Cuerpo
+
+El cuerpo es un mensaje de interoperabilidad DENA (`DN00PersonInteropPushToAdminNotificationMessage`) con dos partes:
+
+- **`context`**: información de trazabilidad del mensaje.
+- **`payload`**: la notificación con los datos de la persona. **Es lo que tu administración debe procesar.**
+
+Ejemplo real de un `UPDATED`:
 
 ```json
 {
-  "dataOriginConfigForDataTypeInAdmin": { "...": "configuración interna del origen de datos (uso del conector)" },
-  "notification": {
+  "context": {
+    "message": {
+      "type": "PERSON_PUSH_TO_ADMIN_REQ",
+      "correlationId": "DA4AC598-222C-4D25-A010-21E554C68575",
+      "interopRouteData": [
+        { "denaComponentId": "DENA_CORE", "timestamp": "2026-12-11T10:25:40.093990400Z" },
+        { "denaComponentId": "DENA_PERSON_ADMIN_SYNC", "timestamp": "2026-12-11T10:25:40.094Z" },
+        { "denaComponentId": "DENA_ADMIN_CONNECTOR", "timestamp": "2026-12-11T10:25:40.602Z" }
+      ]
+    },
+    "destinationAdmin": {
+      "id": "SANDBOXCIF",
+      "oid": "6d9d73d4-3d3d-6d3d-ad3d-3d3d3d3d3011"
+    },
+    "subjectPerson": {
+      "id": "99949992L",
+      "oid": "50F3FADF-76AD-41E1-BD19-551B9C7E2911"
+    }
+  },
+  "payload": {
     "syncData": {
       "personRef": {
-        "oid": "9F2C4B7E-1A3D-4E8F-B0C2-5D6E7F8A9B0C",
-        "id": "12345678A"
+        "id": "99949992L",
+        "oid": "50F3FADF-76AD-41E1-BD19-551B9C7E2911"
       },
-      "personHashes": {
-        "nameHash": "abcde",
-        "surname1Hash": "abcde",
-        "surname2Hash": "abcde",
-        "fullNameHash": "abcde"
-      },
-      "createDate": "2024-06-01T10:00:00Z",
-      "lastUpdateDate": "2024-06-01T10:00:00Z",
-      "syncEvent": "CREATED"
+      "createDate": "2026-12-01T10:48:15.8892184Z",
+      "lastUpdateDate": "2026-12-11T10:25:39.3618925Z",
+      "syncEvent": "UPDATED"
     },
     "person": {
-      "oid": "9F2C4B7E-1A3D-4E8F-B0C2-5D6E7F8A9B0C",
-      "id": "12345678A",
-      "name": "Ane",
-      "surname1": "Garcia",
-      "surname2": "Lopez",
-      "contactInfo": { "...": "datos de contacto (ContactInfo)" },
-      "lastChangeEvent": "CREATED"
+      "contactInfo": {
+        "emailChannels": [
+          { "addr": "test@test.com", "default": true, "private": false, "usage": "PERSONAL" }
+        ],
+        "phoneChannels": [
+          { "default": true, "number": "+34666666667", "private": false, "type": "MOBILE", "usage": "PERSONAL" }
+        ],
+        "private": false
+      },
+      "entityVersion": 2,
+      "fullName": {
+        "name": "NOMBRE",
+        "surname": "APELLIDOUNO",
+        "surname2": "ACTIVO"
+      },
+      "id": "99949992L",
+      "lastChangeEvent": "UPDATED",
+      "numericId": 0,
+      "oid": "50F3FADF-76AD-41E1-BD19-551B9C7E2911",
+      "personLastUpdateAt": "2026-12-01T10:48:15.8890665Z",
+      "trackingInfo": {
+        "createdAt": "2026-12-01T10:48:15.8892184Z",
+        "lastUpdatedAt": "2026-12-11T10:25:39.3618925Z",
+        "lastUpdaterSecurityPrincipalId": "test",
+        "lastUpdaterSecurityPrincipalOid": "test"
+      }
     }
   }
 }
 ```
 
-| Campo | Tipo | Obligatorio | Descripción |
-|-------|------|:-----------:|-------------|
-| `dataOriginConfigForDataTypeInAdmin` | `Object` | ✅ | Configuración del origen de datos para el tipo de dato en la administración. Es información interna que usa el conector; **tu administración no necesita interpretarla** |
-| `notification` | `DN00PersonSyncPushToAdminNotification` (`@MarshallType(as="personSyncPushToAdminNotification")`) | ✅ | Notificación con los datos de la persona a sincronizar. **Es lo que tu administración debe procesar** |
+!!! note "Fechas"
 
-### `notification`
+    Todas las fechas van en ISO 8601 UTC y pueden llevar hasta 9 decimales en los segundos (por ejemplo `2026-12-01T10:48:15.8892184Z`). Asegúrate de que tu parser las acepta.
 
-| Campo | Tipo | Obligatorio | Descripción |
-|-------|------|:-----------:|-------------|
-| `syncData` | `DN00PersonSyncData` (`@MarshallType(as="personSyncData")`) | ✅ | Metadatos de la sincronización (referencia a la persona, hashes, fechas y **evento**) |
-| `person` | `DN00Person` (`@MarshallType(as="person")`) | ✅ | Datos completos de la persona |
+### `context`
 
-### `notification.syncData`
+No necesitas procesarlo, pero conviene **guardar el `correlationId`** en tus logs: permite cruzar la notificación con las trazas de DENA.
 
-| Campo | Tipo | Obligatorio | Descripción |
-|-------|------|:-----------:|-------------|
-| `personRef` | [PersonRef](../../../semantica-base/modelo/person-ref.md) | ✅ | Referencia a la persona creada/modificada/eliminada (`oid` y/o `id`). **Es la clave que debes usar para localizar a la persona en tu sistema** |
-| `personHashes` | [PersonHashes](../../modelo/push/person-hashes.md) | ✅ | Hashes de nombre y apellidos, para identificación inequívoca sin exponer los datos en claro |
-| `createDate` | `Instant` (ISO 8601) | ❌ | Fecha de creación de la persona en DENA |
-| `lastUpdateDate` | `Instant` (ISO 8601) | ❌ | Fecha de última actualización |
-| `syncEvent` | `DN00PersonChangeEvent` | ✅ | **Qué cambio ha ocurrido**. Determina la acción que debe realizar tu administración (ver [Procesamiento por evento](#procesamiento-por-evento)). Valores: `CREATED`, `UPDATED`, `DELETED`, `ID_CHANGED` |
+| Campo | Descripción |
+|-------|-------------|
+| `message.type` | Siempre `PERSON_PUSH_TO_ADMIN_REQ` |
+| `message.correlationId` | Identificador de la notificación (coincide con la cabecera `X-DENA-Message-Correlation-Id`) |
+| `message.interopRouteData` | Componentes de DENA por los que ha pasado el mensaje, con su instante |
+| `destinationAdmin` | Tu administración (`id` y `oid` en DENA) |
+| `subjectPerson` | Persona a la que se refiere la notificación (`id` y `oid`) |
 
-### `notification.person`
+### `payload.syncData`
 
 | Campo | Tipo | Obligatorio | Descripción |
 |-------|------|:-----------:|-------------|
-| `oid` | `String` | ✅ | Identificador único de la persona generado por DENA (estable, no cambia) |
-| `id` | `String` | ✅ | NIF/NIE de la persona (puede cambiar → ver evento `ID_CHANGED`) |
-| `name` | `String` | ✅ | Nombre |
-| `surname1` | `String` | ✅ | Primer apellido |
-| `surname2` | `String` | ❌ | Segundo apellido |
-| `contactInfo` | `ContactInfo` | ❌ | Datos de contacto |
-| `lastChangeEvent` | `DN00PersonChangeEvent` | ❌ | Último tipo de cambio aplicado (lo fija DENA-CORE) |
+| `personRef` | [PersonRef](../../../semantica-base/modelo/person-ref.md) | ✅ | Referencia a la persona (`oid` e `id`). **Es la clave para localizar a la persona en tu sistema** |
+| `syncEvent` | `String` | ✅ | **Qué cambio ha ocurrido**: `CREATED`, `UPDATED` o `DELETED`. Determina la acción a realizar (ver [Procesamiento por evento](#procesamiento-por-evento)) |
+| `createDate` | `Instant` (ISO 8601) | ❌ | Fecha de alta de la persona en DENA |
+| `lastUpdateDate` | `Instant` (ISO 8601) | ❌ | Fecha del cambio notificado. En un `DELETED`, es la fecha del borrado |
+| `personHashes` | [PersonHashes](../../modelo/push/person-hashes.md) | ❌ | Hashes del nombre y apellidos. Puede no venir |
+
+### `payload.person`
+
+Datos completos de la persona en el momento del envío. **No viene en los `DELETED`** (el campo no aparece o llega a `null`): en ese caso usa `syncData.personRef`.
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `oid` | `String` | Identificador de la persona en DENA. Es estable: no cambia nunca |
+| `id` | `String` | NIF/NIE de la persona. Puede cambiar |
+| `fullName.name` | `String` | Nombre |
+| `fullName.surname` | `String` | Primer apellido |
+| `fullName.surname2` | `String` | Segundo apellido (puede no venir) |
+| `contactInfo` | `ContactInfo` | Datos de contacto: `emailChannels`, `phoneChannels`, etc. (puede no venir) |
+| `lastChangeEvent` | `String` | Último tipo de cambio registrado en DENA para la persona |
+
+Los campos `entityVersion`, `numericId`, `personLastUpdateAt` y `trackingInfo` son **internos de DENA**. Tu administración puede ignorarlos.
 
 !!! tip "OID vs ID: cuál usar como clave"
 
-    Guarda a las personas por su **`oid`** (identificador estable de DENA), no por el `id` (NIF). El NIF puede cambiar (por ejemplo un NIE que pasa a DNI) y en ese caso recibirás un evento `ID_CHANGED`. Si indexas por `oid`, esos cambios de NIF son una simple actualización.
+    Guarda a las personas por su **`oid`**, no por el `id` (NIF). El NIF puede cambiar (por ejemplo, un NIE que pasa a DNI). En ese caso recibirás un `UPDATED` con el **nuevo** `id` y el mismo `oid`. DENA no envía el NIF anterior: si indexas por `id`, no podrás encontrar a la persona.
 
 ---
 
 ## Procesamiento por evento
 
-El campo `notification.syncData.syncEvent` te dice **qué acción realizar**. Esta es la implementación esperada de tu administración para cada evento:
-
 | Evento | Significado | Qué debe hacer tu administración |
 |--------|-------------|----------------------------------|
-| `CREATED` | Una persona nueva se ha registrado en DENA | Dar de alta a la persona en tu copia local (o *upsert* si ya existiera) con los datos recibidos |
-| `UPDATED` | La persona ha cambiado datos básicos (nombre, contacto...) | Actualizar los datos de la persona en tu copia local |
-| `ID_CHANGED` | El identificador (NIF/NIE) de la persona ha cambiado | Actualizar el `id` de la persona (localizándola por su `oid`, que no cambia) |
-| `DELETED` | La persona ha eliminado su cuenta en DENA | Borrar a la persona de tu copia local **y también todos los datos asociados** a ella |
+| `CREATED` | Una persona nueva se ha registrado en DENA | Dar de alta a la persona con los datos de `person`. Si ya existe, actualizarla (*upsert*) |
+| `UPDATED` | La persona ha cambiado sus datos (nombre, contacto, NIF...) | Actualizar la persona, localizándola por `oid`. Si no existe, darla de alta (*upsert*) |
+| `DELETED` | La persona ha eliminado su cuenta en DENA | Borrar la persona **y todos sus datos asociados**. Si ya no existe, responder igualmente `200` |
 
 !!! warning "Evento DELETED: borra también los datos asociados"
 
@@ -128,64 +193,89 @@ El campo `notification.syncData.syncEvent` te dice **qué acción realizar**. Es
 
 Tu administración indica el resultado **exclusivamente mediante el código de estado HTTP**:
 
-- **`200 OK`** — la notificación se procesó correctamente. **No es necesario devolver cuerpo.**
-- **`4xx`** — error atribuible a la petición (p. ej. `400` si el cuerpo es inválido).
-- **`5xx`** — error interno de tu administración.
+- **`2xx`** (normalmente `200 OK`): la notificación se ha procesado correctamente. **No es necesario devolver cuerpo.**
+- **`401` / `403`**: el token no es válido, ha caducado o no tiene permisos. DENA lo considera un error y reintentará el envío, pero fallará igual hasta que se corrija la configuración de seguridad (ver [Autenticación](#autenticacion)).
+- **Cualquier otro código**: DENA lo considera un error y **reintentará el envío**.
 
 !!! info "DENA solo lee el código HTTP, no el cuerpo de la respuesta"
 
-    DENA-CORE (`DN01PersonPushToAdminJobProcessor`) interpreta el resultado **únicamente a partir del código HTTP**. El cuerpo de la respuesta **no se procesa** (a lo sumo se registra en el log para diagnóstico).
+    DENA interpreta el resultado **únicamente a partir del código HTTP**. El cuerpo de la respuesta no se procesa (como mucho se registra en el log).
 
-    - Si la respuesta es satisfactoria (`2xx`), el job de push pasa a `SYNCED_OK`.
-    - Si no lo es, DENA **reintenta** (hasta un máximo de intentos) y, si sigue fallando, el job pasa a `SYNCED_ERROR` / `SYNCED_ERROR_TOO_MANY_ATTEMPTS`.
+    Devuelve un código **fiel** al resultado real: no devuelvas `200` si el procesamiento ha fallado, o DENA dará por sincronizada una persona que no lo está.
 
-    Por tanto, es fundamental que devuelvas un código HTTP **fiel** al resultado real: no devuelvas `200` si el procesamiento falló, o DENA dará por sincronizada una persona que no lo está.
+    Tampoco uses un `4xx` para casos que en realidad no son errores (por ejemplo, un `DELETED` de una persona que ya no tienes): DENA lo reintentaría sin necesidad. Responde `200`.
 
-Si aun así quieres devolver un cuerpo de error para facilitar el diagnóstico (opcional, DENA no lo interpreta), puedes usar un objeto simple:
+Si quieres devolver un cuerpo (opcional), puedes usar el formato de respuesta de interoperabilidad DENA, con el mismo `correlationId` y el tipo `PERSON_PUSH_TO_ADMIN_RESP`:
 
 ```json
 {
-  "error": "PERSON_NOT_FOUND",
-  "message": "Persona no encontrada en el sistema"
+  "code": "OK",
+  "context": {
+    "message": {
+      "type": "PERSON_PUSH_TO_ADMIN_RESP",
+      "correlationId": "DA4AC598-222C-4D25-A010-21E554C68575",
+      "interopRouteData": [
+        { "denaComponentId": "DENA_CORE", "timestamp": "2026-12-11T10:25:40.093990400Z" },
+        { "denaComponentId": "DENA_PERSON_ADMIN_SYNC", "timestamp": "2026-12-11T10:25:40.094Z" },
+        { "denaComponentId": "DENA_ADMIN_CONNECTOR", "timestamp": "2026-12-11T10:25:40.602Z" },
+        { "denaComponentId": "ADMIN", "timestamp": "2026-12-11T10:25:40.699Z" }
+      ]
+    },
+    "subjectPerson": {
+      "id": "99949992L",
+      "oid": "50F3FADF-76AD-41E1-BD19-551B9C7E2911"
+    }
+  }
 }
 ```
 
 ---
 
+## Reintentos y tiempos
+
+| Aspecto | Comportamiento |
+|---------|----------------|
+| Tiempo de espera por intento | 10 segundos |
+| Reintentos inmediatos | Hasta 3 intentos HTTP seguidos, con esperas de 1 a 5 segundos |
+| Reintentos posteriores | Si sigue fallando, DENA vuelve a intentarlo en las siguientes ejecuciones del proceso periódico |
+| Máximo | 5 procesamientos. Después, la notificación queda en error (`SYNCED_ERROR_TOO_MANY_ATTEMPTS`) y **no se vuelve a enviar automáticamente** |
+
+**Responde lo antes posible, siempre por debajo de 10 segundos.** Si tu proceso es costoso, guarda la notificación, responde `200` y procésala después.
+
+---
+
 ## Autenticación
 
-Si tu administración requiere OAuth2, DENA incluirá la cabecera:
+DENA puede autenticarse ante tu administración con:
 
-```
-Authorization: Bearer <access_token>
-```
+- **OAuth2** (*client credentials*): `Authorization: Bearer <access_token>`. DENA obtiene el token automáticamente.
+- **Bearer** con un token fijo: `Authorization: Bearer <token>`.
+- **Basic**: `Authorization: Basic <credenciales>`.
 
-El token lo obtiene DENA automáticamente mediante *client credentials*. Consulta la sección de [Autenticación](../../../../autenticacion/core-dena-administracion/index.md) para configurarlo.
+El mecanismo y las credenciales se configuran en DENA para tu administración. Consulta la sección de [Autenticación](../../../../autenticacion/core-dena-administracion/index.md).
 
 ---
 
 ## Códigos HTTP
 
-| Código | Significado |
-|--------|-------------|
-| `200` | Notificación procesada correctamente |
-| `400` | Petición malformada o parámetros inválidos |
-| `401` | No autorizado (token inválido o expirado) |
-| `403` | Prohibido (sin permisos) |
-| `404` | Persona no encontrada / no resoluble |
-| `500` | Error interno de la administración |
-| `503` | Servicio no disponible |
+| Código | Cuándo devolverlo | Efecto en DENA |
+|--------|-------------------|----------------|
+| `200` | Notificación procesada (también si no había nada que hacer) | Sincronizada |
+| `400` | Cuerpo malformado o inválido | Error, se reintenta |
+| `401` / `403` | Token inválido o sin permisos | Error, se reintenta |
+| `500` / `503` | Error interno o servicio no disponible | Error, se reintenta |
 
 ---
 
 ## Checklist de implementación para la administración
 
-1. **Exponer un endpoint `POST`** en la URL que hayas configurado en DENA, que acepte `application/json`.
-2. **Leer `notification.syncData.syncEvent`** para decidir la acción (alta / actualización / borrado).
-3. **Localizar a la persona por `notification.syncData.personRef.oid`** (identificador estable).
-4. **Aplicar el cambio** según el evento (ver [Procesamiento por evento](#procesamiento-por-evento)), recordando borrar los datos asociados en `DELETED`.
-5. **Responder con el código HTTP fiel** al resultado (`200` solo si se procesó bien; `4xx`/`5xx` en error).
-6. **Responder en menos de 30 segundos** (si no, DENA considera la llamada fallida y reintentará).
+1. **Exponer un endpoint `POST`** en la URL configurada en DENA, que acepte `application/json`.
+2. **Leer `payload.syncData.syncEvent`** para decidir la acción (`CREATED`, `UPDATED` o `DELETED`).
+3. **Localizar a la persona por `payload.syncData.personRef.oid`**, nunca por el NIF.
+4. **Aplicar el cambio** según el evento (*upsert* en `CREATED` y `UPDATED`).
+5. **En `DELETED`**, borrar la persona y sus datos asociados. Recuerda que `person` no viene.
+6. **Responder `2xx`** solo si se ha procesado bien, y en menos de 10 segundos.
+7. **Registrar el `correlationId`** en tus logs para facilitar el diagnóstico.
 
 <!-- DENA-DOC-FOOTER -->
 ---
