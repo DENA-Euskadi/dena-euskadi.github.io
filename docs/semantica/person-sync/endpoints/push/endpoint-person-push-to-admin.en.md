@@ -177,15 +177,15 @@ The fields `entityVersion`, `numericId`, `personLastUpdateAt` and `trackingInfo`
 |-------|---------|----------------------------------|
 | `CREATED` | A new person registered in DENA | Create the person with the `person` data. If it already exists, update it (*upsert*) |
 | `UPDATED` | The person changed their data (name, contact, NIF...) | Update the person, locating them by `oid`. If it does not exist, create it (*upsert*) |
-| `DELETED` | The person deleted their DENA account | Delete the person **and all their associated data**. If it no longer exists, still respond `200` |
+| `DELETED` | The person deleted their DENA account | Mark the person as deleted or deactivate their link with DENA, keeping their associated data. If it no longer exists, still respond `200` |
 
-!!! warning "DELETED event: also delete the associated data"
+!!! warning "DELETED event: keep the data associated with the person"
 
-    When you receive a `DELETED`, deleting the person record is not enough. You must also remove **all data your administration had associated with that person** (for example, generated notices/records, sync log entries, etc.).
+    When an administration receives a `DELETED` event, it must update the person's status in its system to reflect that they **are no longer available in DENA**. To do so, it may mark them as deleted or deactivate their DENA link record.
 
-    If you only delete the person and leave their data behind, you will end up with **orphan data** (rows referencing a person that no longer exists). This causes inconsistencies and may lead you to send SRMD for a person no longer in DENA.
+    However, **this event does not imply deleting or modifying the data the administration has associated with that person**, such as notices, records, historical entries or other information belonging to its systems.
 
-    Recommendation: delete the associated data first (by the person identifier) and then the person record.
+    This data must remain unchanged, since it is part of the information managed by the administration itself and its retention is independent of the person's presence in DENA.
 
 ---
 
@@ -273,7 +273,7 @@ The mechanism and the credentials are configured in DENA for your administration
 2. **Read `payload.syncData.syncEvent`** to decide the action (`CREATED`, `UPDATED` or `DELETED`).
 3. **Locate the person by `payload.syncData.personRef.oid`**, never by the NIF.
 4. **Apply the change** according to the event (*upsert* on `CREATED` and `UPDATED`).
-5. **On `DELETED`**, delete the person and their associated data. Remember that `person` is not sent.
+5. **On `DELETED`**, mark the person as deleted or deactivate their DENA link and stop sending their SRMD, keeping their associated data. Remember that `person` is not sent.
 6. **Respond `2xx`** only if processing succeeded, and in less than 10 seconds.
 7. **Log the `correlationId`** to ease diagnostics.
 

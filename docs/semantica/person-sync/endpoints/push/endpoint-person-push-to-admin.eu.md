@@ -177,15 +177,15 @@ Pertsonaren datu osoak bidalketaren unean. **Ez da `DELETED`-etan bidaltzen** (e
 |----------|----------|----------------------------------------|
 | `CREATED` | Pertsona berri bat DENAn erregistratu da | Pertsonari alta eman `person`-eko datuekin. Jada badago, eguneratu (*upsert*) |
 | `UPDATED` | Pertsonak bere datuak aldatu ditu (izena, kontaktua, NANa...) | Pertsona eguneratu, `oid`-aren arabera kokatuta. Ez badago, alta eman (*upsert*) |
-| `DELETED` | Pertsonak bere DENA kontua ezabatu du | Pertsona **eta harekin lotutako datu guztiak** ezabatu. Jada ez badago, erantzun `200` hala ere |
+| `DELETED` | Pertsonak bere DENA kontua ezabatu du | Pertsona ezabatutzat markatu edo DENArekiko lotura baja eman, harekin lotutako datuak gordeta. Jada ez badago, erantzun `200` hala ere |
 
-!!! warning "DELETED gertaera: lotutako datuak ere ezabatu"
+!!! warning "DELETED gertaera: pertsonarekin lotutako datuak gorde"
 
-    `DELETED` bat jasotzen duzunean, ez da nahikoa pertsonaren erregistroa ezabatzea. **Zure administrazioak pertsona horrekin lotuta zituen datu guztiak ere** kendu behar dituzu (adibidez, sortutako abisu/espedienteak, sinkronizazio-log sarrerak, etab.).
+    Administrazio batek `DELETED` gertaera bat jasotzen duenean, pertsonaren egoera eguneratu behar du bere sisteman, **jada DENAn eskuragarri ez dagoela** islatzeko. Horretarako, ezabatutzat markatu ahal izango du edo DENArekiko lotura-erregistroari baja eman.
 
-    Pertsona soilik ezabatzen baduzu eta bere datuak uzten badituzu, **datu zurtzak** geratuko dira (jada existitzen ez den pertsona bati erreferentzia egiten dioten errenkadak). Horrek inkoherentziak sortzen ditu eta DENAn jada ez dagoen pertsona baten SRMDak bidaltzera eraman zaitzake.
+    Hala ere, **gertaera honek ez du esan nahi administrazioak pertsona horrekin lotuta dituen datuak ezabatu edo aldatu behar direnik**, hala nola abisuak, espedienteak, erregistro historikoak edo bere sistemetako beste informazio propio bat.
 
-    Gomendioa: ezabatu lehenik lotutako datuak (pertsonaren identifikatzailearen arabera) eta gero pertsonaren erregistroa.
+    Datu horiek aldatu gabe geratu behar dute, administrazioak berak kudeatzen duen informazioaren parte direlako eta haien kontserbazioa pertsona DENAn egotearen independentea delako.
 
 ---
 
@@ -273,7 +273,7 @@ Mekanismoa eta kredentzialak DENAn konfiguratzen dira zure administrazioarentzat
 2. **`payload.syncData.syncEvent` irakurri** ekintza erabakitzeko (`CREATED`, `UPDATED` edo `DELETED`).
 3. **Pertsona `payload.syncData.personRef.oid`-aren arabera kokatu**, inoiz ez NANaren arabera.
 4. **Aldaketa gertaeraren arabera aplikatu** (*upsert* `CREATED` eta `UPDATED`-en).
-5. **`DELETED`-en**, pertsona eta harekin lotutako datuak ezabatu. Gogoratu `person` ez dela bidaltzen.
+5. **`DELETED`-en**, pertsona ezabatutzat markatu edo DENArekiko lotura baja eman eta utzi bere SRMDak bidaltzeari, harekin lotutako datuak gordeta. Gogoratu `person` ez dela bidaltzen.
 6. **`2xx` erantzun** ondo prozesatu bada bakarrik, eta 10 segundo baino gutxiagoan.
 7. **`correlationId` erregistratu** zure logetan diagnostikoa errazteko.
 
