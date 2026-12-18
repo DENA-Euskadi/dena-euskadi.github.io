@@ -68,7 +68,7 @@ DENA-APP DENA-CORE-rekin identifikatzen da GILTZA tokena erabiliz. Trukean **DEN
 Zure administrazioa DENAn autentifikatzen da **client_credentials** OAuth2 erabiliz:
 
 1. `client_id` + `client_secret` eskatzen diozu DENA taldeari
-2. Kredentzialak DENA-IdP-ren token endpoint-era bidaltzen dituzu
+2. Kredentzialak DENAren administrazioen login endpoint-era (`/admin-client/idb/api/interop/idb/auth/openid-connect/token`) bidaltzen dituzu, administrazio eta ingurune guztientzat bakarra
 3. OAuth token bat jasotzen duzu
 4. Token hori erabiltzen duzu DENA-CORE-rako dei guztietan (SRMD bidali, pertsonak kontsultatu, etab.)
 

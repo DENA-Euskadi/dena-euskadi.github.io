@@ -11,10 +11,10 @@ Zure administrazioak DENA-ri dei bat egiten dionean (Metadata-Sync bidali, Perso
 ``` mermaid
 sequenceDiagram
     participant Admin as Zure Sistema
-    participant IDP as Keycloak DENA
+    participant IDP as DENA (login admins)
     participant DENA as CORE DENA
 
-    Admin->>IDP: POST /token (client_credentials)
+    Admin->>IDP: POST /admin-client/idb/api/interop/idb/auth/openid-connect/token (client_credentials)
     IDP-->>Admin: access_token (JWT, 5 min)
     Admin->>DENA: POST /api/... + Bearer token + Security Headers
     DENA-->>Admin: 200 OK
@@ -24,12 +24,15 @@ sequenceDiagram
 
 ## 1. OAuth2 tokena lortu
 
-Zure sistemak JWT token bat lortzen du DENA-ren Identity Provider-etik `client_credentials` fluxua erabiliz.
+Zure sistemak JWT token bat lortzen du DENA-tik, OAuth2 `client_credentials` fluxua erabiliz.
+
+!!! info "Login-puntu bakarra (0.5.41 bertsiotik aurrera)"
+    Administrazio guztiek tokena endpoint honetan lortzen dute, edozein ingurunetan (host-a bakarrik aldatzen da). Erabili endpoint hau Keycloak zuzenean deitu beharrean (`/auth/realms/DenaAuthAdmins/protocol/openid-connect/token`). Itzultzen duen tokena baliozkoa da DENA-ri egindako gainerako deietarako.
 
 ### Endpoint-a
 
 ```
-POST /realms/DenaAuthAdmins/protocol/openid-connect/token
+POST /admin-client/idb/api/interop/idb/auth/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 ```
 
@@ -45,9 +48,12 @@ Content-Type: application/x-www-form-urlencoded
 
 ```bash
 curl -X POST \
-  https://api-batera.pre.dena.eus/auth/realms/DenaAuthAdmins/protocol/openid-connect/token \
+  https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token \
+  -H "Accept: application/json" \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=client_credentials&client_id=<zure-client-id>&client_secret=<zure-client-secret>"
+  --data-urlencode "grant_type=client_credentials" \
+  --data-urlencode "client_id=<zure-client-id>" \
+  --data-urlencode "client_secret=<zure-client-secret>"
 ```
 
 ### Erantzun arrakastatsua (HTTP 200)
@@ -56,10 +62,9 @@ curl -X POST \
 {
     "access_token": "eyJhbGciOiJSUzI1NiIs...",
     "expires_in": 300,
-    "refresh_expires_in": 0,
-    "token_type": "Bearer",
     "not-before-policy": 0,
-    "scope": "email profile"
+    "refresh_expires_in": 0,
+    "token_type": "Bearer"
 }
 ```
 
@@ -67,28 +72,34 @@ curl -X POST \
 |---|---|
 | `access_token` | `Authorization: Bearer <token>` goiburuan sartu beharreko JWT tokena |
 | `expires_in` | Iraungitzera arte geratzen diren segundoak (normalean 300 = 5 min) |
+| `refresh_expires_in` | `0`: ez da refresh tokenik itzultzen |
 | `token_type` | Beti `Bearer` |
 
-### Errore-erantzuna (HTTP 4xx)
+### Erroreak
+
+Erroreek DENA-ren formatu komuna jarraitzen dute:
 
 ```json
 {
-    "error": "invalid_client",
-    "error_description": "Invalid client or Invalid client credentials"
+    "message": "Missing [client_id] at the request payload",
+    "code": 1002,
+    "path": "/admin-client/idb/api/interop/idb/auth/openid-connect/token",
+    "timestamp": "2026-10-05T10:00:00Z"
 }
 ```
 
-| Errorea | Kausa |
-|---|---|
-| `invalid_client` | `client_id` edo `client_secret` okerrak |
-| `unauthorized_client` | Bezeroak ez du `client_credentials` erabiltzeko baimenik |
-| `invalid_grant` | `grant_type` baliogabea |
+| Kausa | HTTP | `code` |
+|---|:---:|:---:|
+| `grant_type`, `client_id` edo `client_secret` falta da | `400` | `1002` |
+| `grant_type` ez da `client_credentials` | `400` | `1004` |
+
+`client_id` ez bada existitzen edo `client_secret` okerra bada, DENA-k loginari uko egiten dio `INVALID_LOGIN_ID` errorearekin.
 
 ### Tokenaren berritzea
 
 !!! warning "Tokena 5 minututan iraungitzen da"
     - Gorde tokena cachean baliozkoa den bitartean
-    - Berritu **leeway** batekin, iraungitu baino ~60 segundo lehenago
+    - Eskatu berri bat endpoint beretik, iraungitu baino ~60 segundo (**leeway**) lehenago
     - Ez eskatu token berri bat eskaera bakoitzeko
 
 ---
@@ -188,6 +199,14 @@ def compute_dena_data_digest(timestamp: str, correlation_id: str, body: str) -> 
 Eskaera osoa DENA-ri goiburu guztiekin:
 
 ```bash
+# 0. Tokena lortu (ikus 1. atala)
+TOKEN=$(curl -s -X POST \
+  "https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  --data-urlencode "grant_type=client_credentials" \
+  --data-urlencode "client_id=<zure-client-id>" \
+  --data-urlencode "client_secret=<zure-client-secret>" | jq -r '.access_token')
+
 # 1. Segurtasun-balioak sortu
 CORRELATION_ID=$(uuidgen | tr '[:upper:]' '[:lower:]')
 TIMESTAMP=$(date +%s%3N)
@@ -196,7 +215,7 @@ BODY='[{"admin":{"id":"MI-ADMIN"},"aboutPerson":{"id":"12345678A"},"someDataWasU
 DATA_DIGEST="SHA-256=:$(printf '%s' "${TIMESTAMP}${CORRELATION_ID}${BODY}" | openssl dgst -sha256 -binary | openssl base64 -A):"
 
 # 2. Goiburu guztiekin bidali
-curl -X POST "https://api-batera.pre.dena.eus/srmd/" \
+curl -X POST "https://api-batera.pre.dena.eus/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \

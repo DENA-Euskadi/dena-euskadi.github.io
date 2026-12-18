@@ -187,6 +187,8 @@ El `id` de `dataType` corresponde al marshallTypeId de cada objeto (enum `DN00Da
 
 ## Estructura de la Request
 
+> **Código:** [DN00InteropRequestMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/request/DN00InteropRequestMessageBase.java)
+
 ```mermaid
 ---
 config:
@@ -204,6 +206,7 @@ flowchart LR
     ROOT --> PAYLOAD["payload"]
 
     CTX --> MSG["message"]
+    CTX --> ORIGIN["originAdmin"]
     CTX --> DEST["destinationAdmin"]
     CTX --> PERSON["subjectPerson"]
     CTX --> DTYPE["dataType"]
@@ -215,10 +218,19 @@ flowchart LR
     PAYLOAD --> PDTYPE["dataType"]
     PAYLOAD --> PADMIN["admin"]
     PAYLOAD --> PPERSON["person"]
+    PAYLOAD --> PCLIENT["clientInstallment"]
+    PAYLOAD --> PORIGIN["dataOriginInstanceId"]
+    PAYLOAD --> PPAGE["page"]
+    PAYLOAD --> PCOLD["coldStart"]
 
     style ROOT fill:#70d680,stroke:#1a4d1f,color:#1a4d1f,stroke-width:3px,rx:8,ry:8
     style CTX fill:#e3f2fd,stroke:#1565c0,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style PAYLOAD fill:#e3f2fd,stroke:#1565c0,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style ORIGIN fill:#e8f5e8,stroke:#2e7d32,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PCLIENT fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PORIGIN fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PPAGE fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PCOLD fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style MSG fill:#e1d5e7,stroke:#9673a6,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style MTYPE fill:#e8f5e8,stroke:#2e7d32,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style CORR fill:#e8f5e8,stroke:#2e7d32,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
@@ -243,6 +255,9 @@ flowchart LR
                     "timestamp": "2026-11-09T20:37:55.847000900Z"
                 }
             ]
+        },
+        "originAdmin": {
+            "id": "dena_connector"
         },
         "destinationAdmin": {
             "id": "SANDBOXCIF",
@@ -269,7 +284,14 @@ flowchart LR
         "person": {
             "id": "11189396B",
             "oid": "631011F3-9A2F-4D08-9F56-B7F4D6A0749E"
-        }
+        },
+        "clientInstallment": "ED4576E0-DF47-4D2F-B039-A91228B3F09E",
+        "dataOriginInstanceId": "DEFAULT",
+        "page": {
+            "firstItemPosition": 0,
+            "numberOfItemsToBeReturned": 50
+        },
+        "coldStart": true
     }
 }
 ```
@@ -280,11 +302,16 @@ flowchart LR
 | `context.message.correlationId` | ✅ | UUID de correlación para trazabilidad. Ver [`DN00InteropMessageData`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropMessageData.java) |
 | `context.message.interopRouteData` | ❌ | Traza de componentes. Ver [`DN00IteropRouteDataItem`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00IteropRouteDataItem.java) |
 | `context.dataType` | ✅ | Tipo de dato solicitado. Ver [`DN00DataTypeEnum`]({{ repos.common_data_api_blob }}/denaCommonDataAPIModelClasses/src/main/java/dena/api/data/model/DN00DataTypeEnum.java) |
+| `context.originAdmin` | ❌ | Origen de la petición: el conector DENA (`id` con valor `dena_connector`). Ver [`DN00InteropContext`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropContext.java) |
 | `context.destinationAdmin` | ✅ | Administración destino. Ver [`DN00InteropContext`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropContext.java) |
 | `context.subjectPerson` | ✅ | Persona sobre la que se solicitan datos. Ver [`DN00InteropContext`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropContext.java) |
 | `payload.dataType` | ✅ | Tipo de dato solicitado (réplica de `context.dataType`). Ver [`DN00DataTypeEnum`]({{ repos.common_data_api_blob }}/denaCommonDataAPIModelClasses/src/main/java/dena/api/data/model/DN00DataTypeEnum.java) |
-| `payload.admin` | ✅ | Administración destino (réplica de `context.destinationAdmin`) |
+| `payload.admin` | ✅ | Administración que sirve los datos (réplica de `context.destinationAdmin`) |
 | `payload.person` | ✅ | Persona sobre la que se solicitan datos (réplica de `context.subjectPerson`) |
+| `payload.clientInstallment` | ✅ | Identificador de la instalación cliente que origina la petición |
+| `payload.dataOriginInstanceId` | ❌ | Identificador de la instancia del origen de datos |
+| `payload.page` | ❌ | Paginación: `firstItemPosition` es la posición del primer elemento y `numberOfItemsToBeReturned` cuántos se piden |
+| `payload.coldStart` | ❌ | `true` en la primera recuperación de este tipo de dato para la persona, tras su inscripción. Desde la versión 0.5.41 |
 
 ### Tipos de mensaje (`message.type`)
 
@@ -307,6 +334,8 @@ Cada vez que el mensaje pasa por un componente DENA, se añade una entrada de tr
 ---
 
 ## Estructura de la Response
+
+> **Código:** [DN00InteropResponseMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/response/DN00InteropResponseMessageBase.java)
 
 ```mermaid
 ---
@@ -373,7 +402,7 @@ flowchart LR
                     "timestamp": "2026-11-09T20:37:55.8470009Z"
                 },
                 {
-                    "denaComponentId": "DENA_ADMIN",
+                    "denaComponentId": "ADMIN",
                     "timestamp": "2026-11-10T08:17:46.029Z"
                 }
             ]
@@ -511,8 +540,12 @@ flowchart LR
 | `200` | Datos devueltos correctamente (puede ser lista vacía) |
 | `400` | Petición malformada |
 | `401` | No autorizado |
-| `404` | Persona no encontrada |
+| `403` | Prohibido (sin permisos) |
+| `404` | Persona no encontrada. DENA lo trata como error, no como ausencia de datos |
 | `500` | Error interno |
+| `503` | Servicio no disponible |
+
+DENA trata como error cualquier respuesta con un código HTTP distinto de `200` y no lee su cuerpo. Cuando no hay datos, responde `200` con `dataItems` vacío.
 
 ---
 

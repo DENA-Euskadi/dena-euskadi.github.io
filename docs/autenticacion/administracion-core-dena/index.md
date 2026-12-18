@@ -11,10 +11,10 @@ Cuando tu administracion realiza una llamada a DENA (enviar Metadata-Sync, consu
 ``` mermaid
 sequenceDiagram
     participant Admin as Tu Sistema
-    participant IDP as Keycloak DENA
+    participant IDP as DENA (login admins)
     participant DENA as CORE DENA
 
-    Admin->>IDP: POST /token (client_credentials)
+    Admin->>IDP: POST /admin-client/idb/api/interop/idb/auth/openid-connect/token (client_credentials)
     IDP-->>Admin: access_token (JWT, 5 min)
     Admin->>DENA: POST /api/... + Bearer token + Security Headers
     DENA-->>Admin: 200 OK
@@ -24,12 +24,15 @@ sequenceDiagram
 
 ## 1. Obtener el token OAuth2
 
-Tu sistema obtiene un token JWT del Identity Provider de DENA usando el flujo `client_credentials`.
+Tu sistema obtiene un token JWT de DENA usando el flujo OAuth2 `client_credentials`.
+
+!!! info "Único punto de login (desde la versión 0.5.41)"
+    Todas las administraciones obtienen el token en este endpoint, en cualquier entorno (solo cambia el host). Usa este endpoint en lugar de llamar directamente a Keycloak (`/auth/realms/DenaAuthAdmins/protocol/openid-connect/token`). El token que devuelve es válido para el resto de llamadas a DENA.
 
 ### Endpoint
 
 ```
-POST /realms/DenaAuthAdmins/protocol/openid-connect/token
+POST /admin-client/idb/api/interop/idb/auth/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 ```
 
@@ -45,9 +48,12 @@ Content-Type: application/x-www-form-urlencoded
 
 ```bash
 curl -X POST \
-  https://api-batera.pre.dena.eus/auth/realms/DenaAuthAdmins/protocol/openid-connect/token \
+  https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token \
+  -H "Accept: application/json" \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=client_credentials&client_id=<tu-client-id>&client_secret=<tu-client-secret>"
+  --data-urlencode "grant_type=client_credentials" \
+  --data-urlencode "client_id=<tu-client-id>" \
+  --data-urlencode "client_secret=<tu-client-secret>"
 ```
 
 ### Respuesta exitosa (HTTP 200)
@@ -56,10 +62,9 @@ curl -X POST \
 {
     "access_token": "eyJhbGciOiJSUzI1NiIs...",
     "expires_in": 300,
-    "refresh_expires_in": 0,
-    "token_type": "Bearer",
     "not-before-policy": 0,
-    "scope": "email profile"
+    "refresh_expires_in": 0,
+    "token_type": "Bearer"
 }
 ```
 
@@ -67,28 +72,34 @@ curl -X POST \
 |---|---|
 | `access_token` | Token JWT a incluir en la cabecera `Authorization: Bearer <token>` |
 | `expires_in` | Segundos hasta expiracion (tipicamente 300 = 5 min) |
+| `refresh_expires_in` | `0`: no se devuelve refresh token |
 | `token_type` | Siempre `Bearer` |
 
-### Respuesta de error (HTTP 4xx)
+### Errores
+
+Los errores siguen el formato común de DENA:
 
 ```json
 {
-    "error": "invalid_client",
-    "error_description": "Invalid client or Invalid client credentials"
+    "message": "Missing [client_id] at the request payload",
+    "code": 1002,
+    "path": "/admin-client/idb/api/interop/idb/auth/openid-connect/token",
+    "timestamp": "2026-10-05T10:00:00Z"
 }
 ```
 
-| Error | Causa |
-|---|---|
-| `invalid_client` | `client_id` o `client_secret` incorrectos |
-| `unauthorized_client` | El cliente no tiene permiso para `client_credentials` |
-| `invalid_grant` | `grant_type` no valido |
+| Causa | HTTP | `code` |
+|---|:---:|:---:|
+| Falta `grant_type`, `client_id` o `client_secret` | `400` | `1002` |
+| `grant_type` distinto de `client_credentials` | `400` | `1004` |
+
+Si el `client_id` no existe o el `client_secret` es incorrecto, DENA rechaza el login con el error `INVALID_LOGIN_ID`.
 
 ### Renovacion del token
 
 !!! warning "El token expira en 5 minutos"
     - Cachea el token mientras sea valido
-    - Renovalo con un **leeway** de ~60 segundos antes de la expiracion
+    - Pide uno nuevo al mismo endpoint ~60 segundos (**leeway**) antes de la expiracion
     - No solicites un token nuevo en cada peticion
 
 ---
@@ -189,6 +200,14 @@ def compute_dena_data_digest(timestamp: str, correlation_id: str, body: str) -> 
 Peticion completa a DENA con todas las cabeceras:
 
 ```bash
+# 0. Obtener el token (ver apartado 1)
+TOKEN=$(curl -s -X POST \
+  "https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  --data-urlencode "grant_type=client_credentials" \
+  --data-urlencode "client_id=<tu-client-id>" \
+  --data-urlencode "client_secret=<tu-client-secret>" | jq -r '.access_token')
+
 # 1. Generar valores de seguridad
 CORRELATION_ID=$(uuidgen | tr '[:upper:]' '[:lower:]')
 TIMESTAMP=$(date +%s%3N)
@@ -197,7 +216,7 @@ BODY='[{"admin":{"id":"MI-ADMIN"},"aboutPerson":{"id":"12345678A"},"someDataWasU
 DATA_DIGEST="SHA-256=:$(printf '%s' "${TIMESTAMP}${CORRELATION_ID}${BODY}" | openssl dgst -sha256 -binary | openssl base64 -A):"
 
 # 2. Enviar con todas las cabeceras
-curl -X POST "https://api-batera.pre.dena.eus/srmd/" \
+curl -X POST "https://api-batera.pre.dena.eus/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \

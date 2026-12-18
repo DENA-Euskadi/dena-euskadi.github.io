@@ -4,9 +4,47 @@ Historial de versiones de la documentación DENA.
 
 ---
 
-## v0.5.30 <small>— 2026-12-02</small> { #v0530 }
+## v0.5.41 <small>— 2026-12-18</small> { #v0541 }
 
 !!! success "Actual"
+
+**Nuevo endpoint único de login para administraciones, campo `coldStart` en Data-Retrieve y `participatingOrgUnits` como campo común.**
+
+Data-Retrieve:
+
+- :material-plus: `semantica/data-retrieve/data/campos-comunes.md` — **`participatingOrgUnits`**: pasa a ser campo común de todos los objetos. Documentados sus campos (`orgUnit`, `role`), los roles (`RESPONSIBLE`, `MANAGING`, `INFORMER`, `SOLVER`, `OTHER`) y que, si DENA necesita una sola unidad, toma la primera de la lista
+- :material-refresh: `campos-comunes.md` — **`originAdmin`**: identifica la administración a la que pertenece el dato; basta con uno de `id`, `dir3Id` u `oid`. DENA completa `originAdmin` y `aboutPerson` cuando no vienen informados
+- :material-plus: `endpoint-data-retrieve.md` — **`payload.coldStart`**: `true` en la primera recuperación de un tipo de dato para la persona, tras su inscripción
+- :material-refresh: `endpoint-data-retrieve.md` e `index.md` — **Request**: documentados todos los campos que envía el conector, separados en `context` y `payload` (`message.type`, `originAdmin` con valor `dena_connector`, `clientInstallment`, `dataOriginInstanceId`, `page`). Enlaces al código de `DN00InteropRequestMessageBase` y `DN00InteropResponseMessageBase`
+- :material-refresh: `endpoint-data-retrieve.md` — **Response**: `itemsPagingContext` (`totalItemsCount`, `startPosition`); DENA trata como error cualquier código HTTP distinto de `200` y no lee su cuerpo; `404` no equivale a "sin datos" (usar `200` con `dataItems` vacío)
+- :material-refresh: `endpoint-data-retrieve.md` — **Autenticación**: mecanismos que usa el conector para llamar a la administración (OAuth2, Bearer, Basic, API key)
+- :material-refresh: `endpoint-data-retrieve.md` — **Tiempos**: responder en menos de 10 s; DENA espera 10 s por intento, 30 s en total y reintenta hasta 3 veces
+- :material-bug: Eliminado `originRef` de `service` y `procedure` en los ejemplos (ya no existe en el modelo)
+- :material-bug: `index.md`: `denaComponentId` `DENA_ADMIN` → `ADMIN`; tabla de códigos HTTP alineada con la del endpoint
+
+Autenticación:
+
+- :material-plus: `autenticacion/administracion-core-dena/index.md` — **Endpoint único de login**: `POST /admin-client/idb/api/interop/idb/auth/openid-connect/token` (OAuth2 `client_credentials`), el mismo para todas las administraciones y entornos. Se usa en lugar de la llamada directa a Keycloak
+- :material-refresh: `administracion-core-dena/index.md` — formato de errores (`message`, `code`, `path`, `timestamp`; `1002` campo obligatorio ausente, `1004` `grant_type` no válido), no se devuelve refresh token y el ejemplo completo obtiene el token antes de llamar a Metadata-Sync
+- :material-refresh: `seguridad/index.md` (flujo 3) y `guia-inicio/ejemplo-end-to-end.md` actualizados al nuevo endpoint de login
+
+Ejemplo end-to-end (`guia-inicio/ejemplo-end-to-end.md`):
+
+- :material-bug: URL de Metadata-Sync corregida a `/sync/api/admin/interop/sync/metadata`
+- :material-bug: Request y response de Data-Retrieve alineadas con el endpoint (`destinationAdmin`, `ADMINISTRATIVE_RECORD`, `payload`, `data.type`, `recordData`); checklist con tiempo de respuesta de 10 s
+- :material-plus: Nota sobre las cabeceras de seguridad obligatorias en las llamadas a DENA
+
+JSON Schema:
+
+- :material-plus: `adjuntos/json-schema.md` — nota sobre la versión del estándar (draft 2020-12)
+
+Versiones:
+
+- :material-refresh: Enlaces a código de `dena-common-api`, `dena-common-interop-api`, `dena-common-data-api` y `dena-interop-common-data-test` actualizados al tag `PUBLIC-v0.5.41`
+
+---
+
+## v0.5.30 <small>— 2026-12-02</small> { #v0530 }
 
 **Semántica completa de Persona (`PERSON_DATA`), nueva página de Assets de desarrollo y contrato del Person Push corregido.**
 

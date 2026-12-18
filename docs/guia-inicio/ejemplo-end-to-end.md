@@ -15,12 +15,12 @@ Un flujo completo desde obtener credenciales hasta recibir datos, paso a paso co
 sequenceDiagram
     autonumber
     participant Admin as Tu Sistema
-    participant IDP as Keycloak DENA
+    participant IDP as DENA (login admins)
     participant DENA as DENA-CORE
 
-    Admin->>IDP: 1. POST /token (client_credentials)
+    Admin->>IDP: 1. POST .../auth/openid-connect/token (client_credentials)
     IDP-->>Admin: 2. access_token (JWT, 5 min)
-    Admin->>DENA: 3. POST /srmd + Bearer token
+    Admin->>DENA: 3. POST /sync/api/admin/interop/sync/metadata + Bearer token
     DENA-->>Admin: 4. 200 OK (SRMD procesados)
 ```
 
@@ -32,16 +32,16 @@ Este ejemplo muestra el flujo **Administración → DENA** (enviar Metadata-Sync
 
 ```bash
 # Variables de configuración
-KEYCLOAK_URL="https://api-batera.pre.dena.eus/auth"
-REALM="DenaAuthAdmins"
+TOKEN_URL="https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token"
 CLIENT_ID="tu-client-id"
 CLIENT_SECRET="tu-client-secret"
 
 # Obtener token
-TOKEN=$(curl -s -X POST \
-  "${KEYCLOAK_URL}/realms/${REALM}/protocol/openid-connect/token" \
+TOKEN=$(curl -s -X POST "${TOKEN_URL}" \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=client_credentials&client_id=${CLIENT_ID}&client_secret=${CLIENT_SECRET}" \
+  --data-urlencode "grant_type=client_credentials" \
+  --data-urlencode "client_id=${CLIENT_ID}" \
+  --data-urlencode "client_secret=${CLIENT_SECRET}" \
   | jq -r '.access_token')
 
 echo "Token obtenido: ${TOKEN:0:20}..."
@@ -53,8 +53,9 @@ echo "Token obtenido: ${TOKEN:0:20}..."
 {
   "access_token": "eyJhbGciOiJSUzI1NiIs...",
   "expires_in": 300,
-  "token_type": "Bearer",
-  "scope": "email profile"
+  "not-before-policy": 0,
+  "refresh_expires_in": 0,
+  "token_type": "Bearer"
 }
 ```
 
@@ -70,7 +71,7 @@ Con el token obtenido, notifica a DENA que hay datos nuevos para una persona:
 ```bash
 DENA_URL="https://api-batera.pre.dena.eus"
 
-curl -s -X POST "${DENA_URL}/srmd/" \
+curl -s -X POST "${DENA_URL}/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
@@ -84,6 +85,9 @@ curl -s -X POST "${DENA_URL}/srmd/" \
     }
   ]' | jq .
 ```
+
+!!! note "Cabeceras de seguridad"
+    Para simplificar, este ejemplo solo incluye el token. La llamada real debe llevar también las [cabeceras de seguridad](../autenticacion/administracion-core-dena/index.md#2-cabeceras-de-seguridad) (`X-DENA-ORG-ADMIN-ID`, `X-DENA-Message-Correlation-Id`, `X-DENA-This-TimeStamp`, `X-DENA-Data-Digest`).
 
 ### Respuesta esperada (200 OK)
 
@@ -117,12 +121,22 @@ DENA llamará a tu sistema cuando la persona necesite ver sus datos. Tu endpoint
 
 ### Request que recibirás de DENA
 
+Versión reducida. La estructura completa está en [Endpoint DATA-RETRIEVE](../semantica/data-retrieve/endpoint-data-retrieve.md#request).
+
 ```json
 {
   "context": {
+    "message": { "type": "CLIENT_RETRIEVE_REQ", "correlationId": "550e8400-e29b-41d4-a716-446655440000" },
+    "originAdmin": { "id": "dena_connector" },
+    "destinationAdmin": { "id": "ADMIN-001" },
     "subjectPerson": { "id": "12345678A" },
-    "dataType": { "id": "administrativeServiceProcedureRecord" },
-    "administration": { "id": "ADMIN-001" }
+    "dataType": { "id": "ADMINISTRATIVE_RECORD" }
+  },
+  "payload": {
+    "dataType": { "id": "ADMINISTRATIVE_RECORD" },
+    "admin": { "id": "ADMIN-001" },
+    "person": { "id": "12345678A" },
+    "clientInstallment": "ED4576E0-DF47-4D2F-B039-A91228B3F09E"
   }
 }
 ```
@@ -132,14 +146,14 @@ DENA llamará a tu sistema cuando la persona necesite ver sus datos. Tu endpoint
 ```json
 {
   "context": {
-    "subjectPerson": { "id": "12345678A" },
-    "dataType": { "id": "administrativeServiceProcedureRecord" }
+    "message": { "type": "CLIENT_RETRIEVE_RESP", "correlationId": "550e8400-e29b-41d4-a716-446655440000" }
   },
   "code": "OK",
   "payload": {
     "dataItems": [
       {
         "data": {
+          "type": "administrativeServiceProcedureRecord",
           "oid": "EXP-2026-001",
           "id": "2026/00456",
           "lastChangedAt": "2026-08-24T10:30:00.000Z",
@@ -147,22 +161,22 @@ DENA llamará a tu sistema cuando la persona necesite ver sus datos. Tu endpoint
             "nameByLanguage": {
               "SPANISH": "Licencias de actividad",
               "BASQUE": "Jarduera-lizentziak"
-            },
-            "originRef": { "id": "SRV-LIC-001" }
+            }
           },
           "procedure": {
             "nameByLanguage": {
               "SPANISH": "Solicitud de licencia de apertura",
               "BASQUE": "Irekiera-lizentzia eskaera"
-            },
-            "originRef": { "id": "PROC-LIC-001" }
+            }
           },
-          "createdAt": "2026-06-15T09:00:00.000Z",
-          "state": {
-            "stateCode": "IN_PROGRESS",
-            "description": {
-              "SPANISH": "En tramitacion",
-              "BASQUE": "Izapidetzen"
+          "recordData": {
+            "createdAt": "2026-06-15T09:00:00.000Z",
+            "state": {
+              "stateCode": "IN_PROGRESS",
+              "description": {
+                "SPANISH": "En tramitacion",
+                "BASQUE": "Izapidetzen"
+              }
             }
           },
           "urls": [
@@ -188,9 +202,16 @@ curl -s -X POST http://localhost:8080/api/retrieveData \
   -H "Accept: application/json" \
   -d '{
     "context": {
+      "message": { "type": "CLIENT_RETRIEVE_REQ", "correlationId": "550e8400-e29b-41d4-a716-446655440000" },
+      "destinationAdmin": { "id": "ADMIN-001" },
       "subjectPerson": { "id": "12345678A" },
-      "dataType": { "id": "administrativeServiceProcedureRecord" },
-      "administration": { "id": "ADMIN-001" }
+      "dataType": { "id": "ADMINISTRATIVE_RECORD" }
+    },
+    "payload": {
+      "dataType": { "id": "ADMINISTRATIVE_RECORD" },
+      "admin": { "id": "ADMIN-001" },
+      "person": { "id": "12345678A" },
+      "clientInstallment": "ED4576E0-DF47-4D2F-B039-A91228B3F09E"
     }
   }' | jq .
 ```
@@ -201,9 +222,9 @@ curl -s -X POST http://localhost:8080/api/retrieveData \
 - [ ] `dataItems` es un array (vacio si no hay datos)
 - [ ] Cada item tiene `oid`, `id`, `lastChangedAt`
 - [ ] Textos incluyen `SPANISH` y `BASQUE`
-- [ ] `context.message.correlationId` de la request se mantiene en la response
+- [ ] Cada item tiene `data.type` con el tipo de objeto
 - [ ] URLs de sede electronica incluidas por idioma
-- [ ] Tiempo de respuesta < 30 segundos
+- [ ] Tiempo de respuesta < 10 segundos
 
 ---
 
@@ -217,18 +238,18 @@ Un script Bash que ejecuta todo el flujo end-to-end:
 set -e
 
 # === CONFIGURACION ===
-KEYCLOAK_URL="https://api-batera.pre.dena.eus/auth"
-REALM="DenaAuthAdmins"
+TOKEN_URL="https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token"
 CLIENT_ID="${DENA_CLIENT_ID:?Configura DENA_CLIENT_ID}"
 CLIENT_SECRET="${DENA_CLIENT_SECRET:?Configura DENA_CLIENT_SECRET}"
 DENA_URL="https://api-batera.pre.dena.eus"
 ADMIN_ID="TU-ADMIN-ID"
 
 echo "=== 1. Obteniendo token ==="
-RESPONSE=$(curl -s -X POST \
-  "${KEYCLOAK_URL}/realms/${REALM}/protocol/openid-connect/token" \
+RESPONSE=$(curl -s -X POST "${TOKEN_URL}" \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=client_credentials&client_id=${CLIENT_ID}&client_secret=${CLIENT_SECRET}")
+  --data-urlencode "grant_type=client_credentials" \
+  --data-urlencode "client_id=${CLIENT_ID}" \
+  --data-urlencode "client_secret=${CLIENT_SECRET}")
 
 TOKEN=$(echo "$RESPONSE" | jq -r '.access_token')
 EXPIRES=$(echo "$RESPONSE" | jq -r '.expires_in')
@@ -242,7 +263,7 @@ echo "OK — Token valido por ${EXPIRES}s"
 
 echo ""
 echo "=== 2. Enviando SRMD ==="
-SRMD_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "${DENA_URL}/srmd/" \
+SRMD_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "${DENA_URL}/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d "[{
@@ -291,15 +312,15 @@ chmod +x dena-e2e-test.sh
 sequenceDiagram
     autonumber
     participant Admin as Tu Administracion
-    participant IDP as Keycloak DENA
+    participant IDP as DENA (login admins)
     participant DENA as DENA-CORE
     participant App as DENA-APP (persona)
 
     rect rgb(232,245,233)
     Note over Admin,DENA: Fase 1: Notificar cambios
-    Admin->>IDP: POST /token
+    Admin->>IDP: POST .../auth/openid-connect/token
     IDP-->>Admin: access_token
-    Admin->>DENA: POST /srmd + Bearer token
+    Admin->>DENA: POST /sync/api/admin/interop/sync/metadata + Bearer token
     DENA-->>Admin: 200 OK
     end
 

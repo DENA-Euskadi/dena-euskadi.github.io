@@ -187,6 +187,8 @@ flowchart LR
 
 ## Request-aren egitura
 
+> **Kodea:** [DN00InteropRequestMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/request/DN00InteropRequestMessageBase.java)
+
 ```mermaid
 ---
 config:
@@ -204,6 +206,7 @@ flowchart LR
     ROOT --> PAYLOAD["payload"]
 
     CTX --> MSG["message"]
+    CTX --> ORIGIN["originAdmin"]
     CTX --> DEST["destinationAdmin"]
     CTX --> PERSON["subjectPerson"]
     CTX --> DTYPE["dataType"]
@@ -215,10 +218,19 @@ flowchart LR
     PAYLOAD --> PDTYPE["dataType"]
     PAYLOAD --> PADMIN["admin"]
     PAYLOAD --> PPERSON["person"]
+    PAYLOAD --> PCLIENT["clientInstallment"]
+    PAYLOAD --> PORIGIN["dataOriginInstanceId"]
+    PAYLOAD --> PPAGE["page"]
+    PAYLOAD --> PCOLD["coldStart"]
 
     style ROOT fill:#70d680,stroke:#1a4d1f,color:#1a4d1f,stroke-width:3px,rx:8,ry:8
     style CTX fill:#e3f2fd,stroke:#1565c0,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style PAYLOAD fill:#e3f2fd,stroke:#1565c0,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style ORIGIN fill:#e8f5e8,stroke:#2e7d32,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PCLIENT fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PORIGIN fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PPAGE fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PCOLD fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style MSG fill:#e1d5e7,stroke:#9673a6,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style MTYPE fill:#e8f5e8,stroke:#2e7d32,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style CORR fill:#e8f5e8,stroke:#2e7d32,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
@@ -243,6 +255,9 @@ flowchart LR
                     "timestamp": "2026-11-09T20:37:55.847000900Z"
                 }
             ]
+        },
+        "originAdmin": {
+            "id": "dena_connector"
         },
         "destinationAdmin": {
             "id": "SANDBOXCIF",
@@ -269,7 +284,14 @@ flowchart LR
         "person": {
             "id": "11189396B",
             "oid": "631011F3-9A2F-4D08-9F56-B7F4D6A0749E"
-        }
+        },
+        "clientInstallment": "ED4576E0-DF47-4D2F-B039-A91228B3F09E",
+        "dataOriginInstanceId": "DEFAULT",
+        "page": {
+            "firstItemPosition": 0,
+            "numberOfItemsToBeReturned": 50
+        },
+        "coldStart": true
     }
 }
 ```
@@ -280,11 +302,16 @@ flowchart LR
 | `context.message.correlationId` | ✅ | Trazabilitaterako korrelazio UUIDa. Ikusi [`DN00InteropMessageData`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropMessageData.java) |
 | `context.message.interopRouteData` | ❌ | Osagaien traza. Ikusi [`DN00IteropRouteDataItem`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00IteropRouteDataItem.java) |
 | `context.dataType` | ✅ | Eskatutako datu mota. Ikusi [`DN00DataTypeEnum`]({{ repos.common_data_api_blob }}/denaCommonDataAPIModelClasses/src/main/java/dena/api/data/model/DN00DataTypeEnum.java) |
+| `context.originAdmin` | ❌ | Eskaeraren jatorria: DENA konektorea (`id`-aren balioa `dena_connector`). Ikusi [`DN00InteropContext`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropContext.java) |
 | `context.destinationAdmin` | ✅ | Helmugako administrazioa. Ikusi [`DN00InteropContext`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropContext.java) |
 | `context.subjectPerson` | ✅ | Datuak eskatzen zaizkion pertsona. Ikusi [`DN00InteropContext`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropContext.java) |
 | `payload.dataType` | ✅ | Eskatutako datu mota (`context.dataType`-ren errepika). Ikusi [`DN00DataTypeEnum`]({{ repos.common_data_api_blob }}/denaCommonDataAPIModelClasses/src/main/java/dena/api/data/model/DN00DataTypeEnum.java) |
-| `payload.admin` | ✅ | Helmugako administrazioa (`context.destinationAdmin`-ren errepika) |
+| `payload.admin` | ✅ | Datuak zerbitzatzen dituen administrazioa (`context.destinationAdmin`-ren errepika) |
 | `payload.person` | ✅ | Datuak eskatzen zaizkion pertsona (`context.subjectPerson`-ren errepika) |
+| `payload.clientInstallment` | ✅ | Eskaera sortzen duen bezero-instalazioaren identifikatzailea |
+| `payload.dataOriginInstanceId` | ❌ | Datu-iturburuaren instantziaren identifikatzailea |
+| `payload.page` | ❌ | Orrikatzea: `firstItemPosition` lehen elementuaren posizioa da eta `numberOfItemsToBeReturned` zenbat elementu eskatzen diren |
+| `payload.coldStart` | ❌ | `true`, pertsonarentzat datu-mota honen lehen berreskuratzean, inskripzioaren ondoren. 0.5.41 bertsiotik aurrera |
 
 ### Mezu motak (`message.type`)
 
@@ -307,6 +334,8 @@ Mezua DENAren osagai batetik pasatzen den bakoitzean, traza-sarrera bat gehitzen
 ---
 
 ## Response-aren egitura
+
+> **Kodea:** [DN00InteropResponseMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/response/DN00InteropResponseMessageBase.java)
 
 ```mermaid
 ---
@@ -373,7 +402,7 @@ flowchart LR
                     "timestamp": "2026-11-09T20:37:55.8470009Z"
                 },
                 {
-                    "denaComponentId": "DENA_ADMIN",
+                    "denaComponentId": "ADMIN",
                     "timestamp": "2026-11-10T08:17:46.029Z"
                 }
             ]
@@ -511,8 +540,12 @@ flowchart LR
 | `200` | Datuak behar bezala itzulita (zerrenda hutsa izan daiteke) |
 | `400` | Gaizki eratutako eskaera |
 | `401` | Baimenik gabe |
-| `404` | Pertsona ez da aurkitu |
+| `403` | Debekatua (baimenik gabe) |
+| `404` | Pertsona ez da aurkitu. DENAk errore gisa tratatzen du, ez datu-gabezia gisa |
 | `500` | Barne-errorea |
+| `503` | Zerbitzua ez dago erabilgarri |
+
+DENAk errore gisa tratatzen du `200` ez den HTTP kodea duen edozein erantzun, eta ez du haren gorputza irakurtzen. Daturik ez dagoenean, erantzun `200` kodearekin eta `dataItems` hutsarekin.
 
 ---
 

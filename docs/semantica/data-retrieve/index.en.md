@@ -187,6 +187,8 @@ The `id` of `dataType` corresponds to the marshallTypeId of each object (enum `D
 
 ## Request structure
 
+> **Code:** [DN00InteropRequestMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/request/DN00InteropRequestMessageBase.java)
+
 ```mermaid
 ---
 config:
@@ -204,6 +206,7 @@ flowchart LR
     ROOT --> PAYLOAD["payload"]
 
     CTX --> MSG["message"]
+    CTX --> ORIGIN["originAdmin"]
     CTX --> DEST["destinationAdmin"]
     CTX --> PERSON["subjectPerson"]
     CTX --> DTYPE["dataType"]
@@ -215,10 +218,19 @@ flowchart LR
     PAYLOAD --> PDTYPE["dataType"]
     PAYLOAD --> PADMIN["admin"]
     PAYLOAD --> PPERSON["person"]
+    PAYLOAD --> PCLIENT["clientInstallment"]
+    PAYLOAD --> PORIGIN["dataOriginInstanceId"]
+    PAYLOAD --> PPAGE["page"]
+    PAYLOAD --> PCOLD["coldStart"]
 
     style ROOT fill:#70d680,stroke:#1a4d1f,color:#1a4d1f,stroke-width:3px,rx:8,ry:8
     style CTX fill:#e3f2fd,stroke:#1565c0,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style PAYLOAD fill:#e3f2fd,stroke:#1565c0,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style ORIGIN fill:#e8f5e8,stroke:#2e7d32,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PCLIENT fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PORIGIN fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PPAGE fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
+    style PCOLD fill:#f5d836,stroke:#1a4d1f,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style MSG fill:#e1d5e7,stroke:#9673a6,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style MTYPE fill:#e8f5e8,stroke:#2e7d32,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
     style CORR fill:#e8f5e8,stroke:#2e7d32,color:#1a4d1f,stroke-width:2px,rx:8,ry:8
@@ -243,6 +255,9 @@ flowchart LR
                     "timestamp": "2026-11-09T20:37:55.847000900Z"
                 }
             ]
+        },
+        "originAdmin": {
+            "id": "dena_connector"
         },
         "destinationAdmin": {
             "id": "SANDBOXCIF",
@@ -269,7 +284,14 @@ flowchart LR
         "person": {
             "id": "11189396B",
             "oid": "631011F3-9A2F-4D08-9F56-B7F4D6A0749E"
-        }
+        },
+        "clientInstallment": "ED4576E0-DF47-4D2F-B039-A91228B3F09E",
+        "dataOriginInstanceId": "DEFAULT",
+        "page": {
+            "firstItemPosition": 0,
+            "numberOfItemsToBeReturned": 50
+        },
+        "coldStart": true
     }
 }
 ```
@@ -280,11 +302,16 @@ flowchart LR
 | `context.message.correlationId` | ✅ | Correlation UUID for traceability. See [`DN00InteropMessageData`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropMessageData.java) |
 | `context.message.interopRouteData` | ❌ | Component trace. See [`DN00IteropRouteDataItem`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00IteropRouteDataItem.java) |
 | `context.dataType` | ✅ | Requested data type. See [`DN00DataTypeEnum`]({{ repos.common_data_api_blob }}/denaCommonDataAPIModelClasses/src/main/java/dena/api/data/model/DN00DataTypeEnum.java) |
+| `context.originAdmin` | ❌ | Origin of the request: the DENA connector (`id` with value `dena_connector`). See [`DN00InteropContext`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropContext.java) |
 | `context.destinationAdmin` | ✅ | Destination administration. See [`DN00InteropContext`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropContext.java) |
 | `context.subjectPerson` | ✅ | Person for whom data is requested. See [`DN00InteropContext`]({{ repos.common_api_blob }}/denaCommonAPIModelClasses/src/main/java/dena/api/common/interop/context/DN00InteropContext.java) |
 | `payload.dataType` | ✅ | Data type requested (replica of `context.dataType`). See [`DN00DataTypeEnum`]({{ repos.common_data_api_blob }}/denaCommonDataAPIModelClasses/src/main/java/dena/api/data/model/DN00DataTypeEnum.java) |
-| `payload.admin` | ✅ | Destination administration (replica of `context.destinationAdmin`) |
+| `payload.admin` | ✅ | Administration that serves the data (replica of `context.destinationAdmin`) |
 | `payload.person` | ✅ | Person whose data is requested (replica of `context.subjectPerson`) |
+| `payload.clientInstallment` | ✅ | Identifier of the client installation that originates the request |
+| `payload.dataOriginInstanceId` | ❌ | Identifier of the data origin instance |
+| `payload.page` | ❌ | Pagination: `firstItemPosition` is the position of the first item and `numberOfItemsToBeReturned` is how many are requested |
+| `payload.coldStart` | ❌ | `true` on the first retrieval of this data type for the person, after their enrollment. Since version 0.5.41 |
 
 ### Message types (`message.type`)
 
@@ -307,6 +334,8 @@ Each time the message passes through a DENA component, a trace entry is added:
 ---
 
 ## Response structure
+
+> **Code:** [DN00InteropResponseMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/response/DN00InteropResponseMessageBase.java)
 
 ```mermaid
 ---
@@ -373,7 +402,7 @@ flowchart LR
                     "timestamp": "2026-11-09T20:37:55.8470009Z"
                 },
                 {
-                    "denaComponentId": "DENA_ADMIN",
+                    "denaComponentId": "ADMIN",
                     "timestamp": "2026-11-10T08:17:46.029Z"
                 }
             ]
@@ -511,8 +540,12 @@ flowchart LR
 | `200` | Data returned correctly (may be an empty list) |
 | `400` | Malformed request |
 | `401` | Unauthorized |
-| `404` | Person not found |
+| `403` | Forbidden (no permissions) |
+| `404` | Person not found. DENA treats it as an error, not as an absence of data |
 | `500` | Internal error |
+| `503` | Service unavailable |
+
+DENA treats any response with an HTTP code other than `200` as an error and does not read its body. When there is no data, respond `200` with an empty `dataItems`.
 
 ---
 

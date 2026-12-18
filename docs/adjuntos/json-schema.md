@@ -10,6 +10,16 @@ Esquema **JSON Schema (draft 2020-12)** que describe la estructura de todos los 
     - **Generar tipos / clientes** en tu lenguaje (TypeScript, Java, Python…) a partir del esquema.
     - **Consultar** de un vistazo los campos, tipos y valores de enumerado admitidos.
 
+!!! note "Versión del estándar: draft 2020-12"
+
+    JSON Schema es un estándar para describir la estructura de un JSON y validar documentos contra esa descripción. **Draft 2020-12** es la versión del estándar, de diciembre de 2020, en la que está escrito este esquema. La declara el propio fichero:
+
+    ```json
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+    ```
+
+    En JSON Schema todas las versiones se llaman *draft*, también las estables.
+
 ---
 
 ## Acceso al esquema

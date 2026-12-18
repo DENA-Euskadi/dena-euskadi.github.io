@@ -68,7 +68,7 @@ DENA-APP identifies itself with DENA-CORE using the GILTZA token. In return it r
 Your administration authenticates with DENA using **client_credentials** OAuth2:
 
 1. You request `client_id` + `client_secret` from the DENA team
-2. You send the credentials to the DENA-IdP token endpoint
+2. You send the credentials to the DENA administration login endpoint (`/admin-client/idb/api/interop/idb/auth/openid-connect/token`), the same for all administrations and environments
 3. You receive an OAuth token
 4. You use that token in every call to DENA-CORE (send SRMD, query persons, etc.)
 

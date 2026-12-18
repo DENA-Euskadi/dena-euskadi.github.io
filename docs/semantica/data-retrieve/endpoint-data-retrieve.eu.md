@@ -17,12 +17,13 @@ Authorization: Bearer <token> (OAuth konfiguratuta badago)
 
 ## Eskaera
 
-Administrazioak DENA konektoretik eskaera bat jasotzen du `context` objektu batekin (pertsona, datu-mota eta administrazioa) eta `payload` batekin berreskuratze-eskaerarekin. Hauek dira administrazioak irakurri behar dituen eremu esanguratsuak:
+Administrazioak DENA konektoretik bi objektuko mezu bat jasotzen du: `context` (pertsona, datu-mota eta administrazioa) eta `payload` (berreskuratze-eskaera). Hauek dira irakurri behar dituen eremuak:
 
 ```json
 {
   "context": {
     "message": { "type": "CLIENT_RETRIEVE_REQ", "correlationId": "550e8400-e29b-41d4-a716-446655440000" },
+    "originAdmin": { "id": "dena_connector" },
     "destinationAdmin": { "id": "ADMIN-001" },
     "subjectPerson": { "id": "12345678A" },
     "dataType": { "id": "ADMINISTRATIVE_RECORD" }
@@ -30,21 +31,41 @@ Administrazioak DENA konektoretik eskaera bat jasotzen du `context` objektu bate
   "payload": {
     "dataType": { "id": "ADMINISTRATIVE_RECORD" },
     "admin": { "id": "ADMIN-001" },
-    "person": { "id": "12345678A" }
+    "person": { "id": "12345678A" },
+    "clientInstallment": "ED4576E0-DF47-4D2F-B039-A91228B3F09E",
+    "dataOriginInstanceId": "DEFAULT",
+    "page": { "firstItemPosition": 0, "numberOfItemsToBeReturned": 50 },
+    "coldStart": true
   }
 }
 ```
 
+**`context`-eko eremuak**
+
 | Eremua | Nahitaezkoa | Deskribapena |
 |-------|:-----------:|-------------|
+| `context.message.type` | ✅ | Mezu-mota: `CLIENT_RETRIEVE_REQ` |
+| `context.message.correlationId` | ✅ | Eskaera honetako mezuen korrelazio-identifikatzailea |
 | `context.subjectPerson.id` | ✅ | Datuak eskatzen diren pertsonaren DNI/NIE/NIF |
 | `context.dataType.id` | ✅ | Eskatutako datu-mota (ID kanpokoa SCREAMING_SNAKE_CASE): `ADMINISTRATIVE_RECORD`, `ADMINISTRATIVE_NOTICE`, `PAYMENT_ONE_OFF_PAYMENT`, `PAYMENT_DIRECT_DEBIT_PAYMENT`, `SCHEDULE`, `PERSON_DATA`, `PERSON_CREDENTIAL`, `PERSON_CREDENTIAL_FOR_BASQUE_LANGUAGE_DEGREE`, `ECONOMIC_BENEFIT`, `ADMINISTRATIVE_LEDGER`, `ADMINISTRATIVE_PERSON_REGISTER`, eta pertsona erregistroaren aldaerak, `PERSON_ENROLLMENT`, `PERSON_ACADEMIC_ENROLLMENT`, `PERSON_MEDICAL_DATA`. Ikusi [katalogo osoa](../semantica-base/modelo/data-type-ref.md) |
 | `context.destinationAdmin.id` | ✅ | Helmugako administrazioaren identifikatzailea (datuak zerbitzatzen dituena) |
-| `context.originAdmin.id` | ❌ | Eskaeraren jatorriaren identifikatzailea (DENA konektorea) |
+| `context.originAdmin.id` | ❌ | Eskaeraren jatorria: DENA konektorea (`dena_connector` balioa) |
+
+**`payload`-eko eremuak**
+
+| Eremua | Nahitaezkoa | Deskribapena |
+|-------|:-----------:|-------------|
+| `payload.dataType.id` | ✅ | Eskatutako datu-mota (`context.dataType.id`-ren berbera) |
+| `payload.admin.id` | ✅ | Datuak zerbitzatzen dituen administrazioa (`context.destinationAdmin.id`-ren berbera) |
+| `payload.person.id` | ✅ | Datuak eskatzen diren pertsona (`context.subjectPerson.id`-ren berbera) |
+| `payload.clientInstallment` | ✅ | Eskaera sortzen duen bezero-instalazioaren identifikatzailea |
+| `payload.dataOriginInstanceId` | ❌ | Datu-iturburuaren instantziaren identifikatzailea |
+| `payload.page` | ❌ | Orrikatzea: `firstItemPosition` lehen elementuaren posizioa da eta `numberOfItemsToBeReturned` zenbat elementu eskatzen diren. Erantzunak guztizkoa `itemsPagingContext`-en itzultzen du |
+| `payload.coldStart` | ❌ | `true`, pertsonarentzat datu-mota honen lehen berreskuratzean, inskripzioaren ondoren ([hasiera hotza](../../arquitectura/configuracion.md)). Ez badator edo `null` bada, ohiko eskaera da. 0.5.41 bertsiotik aurrera |
 
 !!! info "Eremuen izenak"
 
-    `context` barruan eremuak `subjectPerson`, `dataType` eta `destinationAdmin` deitzen dira (**ez** `administration`). Barruko `payload`-ak eskaera `person` / `admin` / `dataType` gisa errepikatzen du. Endpoint-a inplementatzeko nahikoa da `context.subjectPerson.id` eta `context.dataType.id` irakurtzea (eta `context.destinationAdmin.id` administrazio bat baino gehiago zerbitzatzen badituzu).
+    `context`-en eremuak `subjectPerson`, `dataType` eta `destinationAdmin` deitzen dira (**ez** `administration`). `payload`-en `person`, `dataType` eta `admin` deitzen dira. Endpoint-a inplementatzeko nahikoa da `context.subjectPerson.id` eta `context.dataType.id` irakurtzea (eta `context.destinationAdmin.id` administrazio bat baino gehiago zerbitzatzen badituzu).
 
 ---
 
@@ -75,12 +96,10 @@ Administrazioak DENA konektoretik eskaera bat jasotzen du `context` objektu bate
           "originAdmin": { "id": "ADMIN-001" },
           "aboutPerson": { "id": "12345678A" },
           "service": {
-            "nameByLanguage": { "SPANISH": "Licencias de actividad", "BASQUE": "Jarduera-lizentziak" },
-            "originRef": { "id": "SRV-LIC-ACT" }
+            "nameByLanguage": { "SPANISH": "Licencias de actividad", "BASQUE": "Jarduera-lizentziak" }
           },
           "procedure": {
-            "nameByLanguage": { "SPANISH": "Solicitud de licencia de apertura", "BASQUE": "Irekiera-lizentzia eskaera" },
-            "originRef": { "id": "PROC-LIC-APER" }
+            "nameByLanguage": { "SPANISH": "Solicitud de licencia de apertura", "BASQUE": "Irekiera-lizentzia eskaera" }
           },
           "applicationData": {
             "date": "2024-03-14T09:00:00Z",
@@ -104,7 +123,10 @@ Administrazioak DENA konektoretik eskaera bat jasotzen du `context` objektu bate
 }
 ```
 
-> **Erantzunaren egitura** (`DN00DataRetrieveResponseFromAdmin`): `code`-a (egoera) erro-mailan doa, `context` eta `payload`-en anaia. `payload`-en barruan, `dataItems` array bat da, non **elementu bakoitzak negozio-objektua `data` eremu batean biltzen duen** (`DN00DataRetrievedFromAdmin`), aukerako `proposedScheduleItems` batekin (administrazioak bezeroan erakusteko proposatzen dituen hitzorduak). `itemsPagingContext` aukerakoa da (orrikatzea).
+> **Erantzunaren egitura** (`DN00DataRetrieveResponseFromAdmin`): `code` erro-mailan doa, `context` eta `payload`-en ondoan. `payload`-en barruan:
+>
+> - `dataItems`: array bat, non **elementu bakoitzak negozio-objektua `data`-n biltzen duen** (`DN00DataRetrievedFromAdmin`). Aukerako `proposedScheduleItems` eremua izan dezake, administrazioak bezeroari erakusteko proposatzen dituen hitzorduekin.
+> - `itemsPagingContext` (aukerakoa, orrikatzerako): `totalItemsCount` erabilgarri dauden elementuen guztizkoa da eta `startPosition` itzulitako lehen elementuaren posizioa. Biak osokoak dira.
 
 ## Daturik gabeko erantzuna (HTTP 200)
 
@@ -137,7 +159,11 @@ Administrazioak DENA konektoretik eskaera bat jasotzen du `context` objektu bate
 }
 ```
 
-### Egoera-kodeak (`code`)
+!!! note "DENAk HTTP kodearen arabera erabakitzen du"
+
+    DENAk errore gisa tratatzen du `200` ez den HTTP kodea duen edozein erantzun, eta ez du bere gorputza irakurtzen. Aurreko adibideko `errorId` eta `details` eremuak ez dira prozesatzen.
+
+## Egoera-kodeak (`code`)
 
 | Kodea | Deskribapena |
 |--------|-------------|
@@ -150,7 +176,7 @@ Administrazioak DENA konektoretik eskaera bat jasotzen du `context` objektu bate
 
 ## Objektu-motak `dataItems[].data`-n
 
-`dataItems` arrayaren elementu bakoitzak negozio-objektua bere `data` eremuan biltzen du. Objektu horrek [eremu komunak](./data/campos-comunes.md) (`oid`, `id`, `urls`, `originAdmin`, `aboutPerson`) heredatzen ditu eta eremu espezifikoak gehitzen ditu bere motaren arabera:
+`dataItems` arrayaren elementu bakoitzak negozio-objektua bere `data` eremuan biltzen du. Objektu horrek [eremu komunak](./data/campos-comunes.md) (`oid`, `id`, `urls`, `originAdmin`, `aboutPerson`, `participatingOrgUnits`) heredatzen ditu eta eremu espezifikoak gehitzen ditu bere motaren arabera:
 
 | `type` | Objektua | Dokumentazioa |
 |--------|--------|---------------|
@@ -287,13 +313,16 @@ Erreferentziatutako objektu lagungarriak:
 
 ## Autentifikazioa
 
-Administrazioak OAuth2 behar badu, goiburu hau jasoko du:
+DENA konektoreak deia autentifikatzen du administrazioaren segurtasun-konfigurazioaren arabera:
 
-```
-Authorization: Bearer <access_token>
-```
+| Mota | Konektoreak zer bidaltzen duen |
+|------|--------------------------------|
+| OAuth2 | `Authorization: Bearer <access_token>`. Tokena identitate-hornitzailearen (IdP) endpoint-ean lortzen da, konfiguratutako `clientId` eta sekretuarekin |
+| Bearer | `Authorization: Bearer <token>`, konfiguratutako token finko batekin |
+| Basic | `Authorization: Basic <kredentzialak>` |
+| API key | Gakoa, konfiguratutako izena duen goiburuan |
 
-Tokena automatikoki lortzen da client credentials bidez.
+Segurtasun-konfigurazioa ez badago, ez da autentifikazio-goiburuik bidaltzen.
 
 ---
 
@@ -305,7 +334,7 @@ Tokena automatikoki lortzen da client credentials bidez.
 | `400` | Eskaera gaizki osatua edo parametro baliogabeak |
 | `401` | Baimenik gabe (token baliogabea edo iraungitua) |
 | `403` | Debekatua (baimenik gabe) |
-| `404` | Pertsona ez da aurkitu |
+| `404` | Pertsona ez da aurkitu. DENAk errore gisa tratatzen du, ez datu-gabezia gisa |
 | `500` | Barne-errorea |
 | `503` | Zerbitzua ez dago erabilgarri |
 
@@ -321,7 +350,7 @@ Tokena automatikoki lortzen da client credentials bidez.
 6. Egoitza elektronikorako URLak sartu ahal denean
 7. HTTP kode estandarrak errespetatu
 8. HTTP 200 itzuli `dataItems: []`-rekin daturik ez dagoenean (ez erabili 404)
-9. 30 segundo baino gutxiagoan erantzun
+9. 10 segundo baino gutxiagoan erantzun. DENAk 10 segundo itxaroten du saiakera bakoitzeko eta 30 guztira, eta eskaera berriz saia dezake (3 saiakera arte), beraz eskaera bera behin baino gehiagotan iritsi daiteke
 10. `code: "OK"` erabili erantzun arrakastatsuetan eta `code: "CLIENT_ERR"` edo `code: "SERVER_ERR"` erroreetan
 
 ---
@@ -330,10 +359,10 @@ Tokena automatikoki lortzen da client credentials bidez.
 
 | Dokumentua | Edukia |
 |-----------|----------|
-| [campos-comunes.md](./data/campos-comunes.md) | Objektu guztiek heredatzen dituzten eremuak (`oid`, `id`, `urls`, `originAdmin`, `aboutPerson`) |
+| [campos-comunes.md](./data/campos-comunes.md) | Objektu guztiek heredatzen dituzten eremuak (`oid`, `id`, `urls`, `originAdmin`, `aboutPerson`, `participatingOrgUnits`) |
 | [expediente.md](./data/expediente.md) | Espediente administratiboa |
 | [notificacion.md](./data/notificacion.md) | Jakinarazpena / komunikazioa |
-| [registro-oficial.md](./data/registro-oficial.md) | Erregistro-sarrera |
+| [libro-registro.md](./data/libro-registro.md) | Liburu erregistroa (Sarrerak/Irteerak) |
 | [pago.md](./data/pago.md) | Ordainketa bakarra eta helbideratze bankarioa |
 | [cita.md](./data/cita.md) | Aurretiko hitzordua / agenda-elementua |
 | [servicio-administrativo.md](./data/servicio-administrativo.md) | Zerbitzua eta prozedura |

@@ -2,24 +2,26 @@
 # Uso en markdown: {{ dena.version }}
 
 dena:
-  version: "0.5.30"
-  date: "2026-12-02"
+  version: "0.5.41"
+  date: "2026-12-18"
   java_version: "21+"
   maven_version: "3.9+"
   
 # NOTA: los repos de código (common_api, common_data_api, common_interop_api, interop_test) y
-# la propia documentación (docs) apuntan a PUBLIC-v0.5.30.
-# Tag PUBLIC-v0.5.30 verificado en GitHub para common_api, common_data_api, common_interop_api e interop_test.
+# la propia documentación (docs) apuntan a PUBLIC-v0.5.41.
+# El tag PUBLIC-v0.5.41 se publica en GitHub con esta versión (a 2026-12-18 aún no existía):
+# verificar los enlaces tras la publicación.
 #
 # PENDIENTE (no actualizar hasta que exista el tag):
 #   - conx_test_blob/conx_test_tree -> siguen en PUBLIC-v0.4.16 (último tag publicado en GitHub).
+#   - person_sync_proxy_version/release -> siguen en v0.5.30 (último release publicado).
 
 # URLs base de repositorios
 repos:
   # URLs base para GitHub
   docs_main: "https://github.com/DENA-Euskadi/dena-common-docs/tree/main"
-  docs_blob: "https://github.com/DENA-Euskadi/dena-common-docs/blob/PUBLIC-v0.5.30"
-  docs_tree: "https://github.com/DENA-Euskadi/dena-common-docs/tree/PUBLIC-v0.5.30"
+  docs_blob: "https://github.com/DENA-Euskadi/dena-common-docs/blob/PUBLIC-v0.5.41"
+  docs_tree: "https://github.com/DENA-Euskadi/dena-common-docs/tree/PUBLIC-v0.5.41"
   
   # URL base para MkDocs renderizado
   docs_site: "https://dena-euskadi.github.io/dena-common-docs"
@@ -28,17 +30,17 @@ repos:
   conx_test_tree: "https://github.com/DENA-Euskadi/dena-admin-conx-test/tree/PUBLIC-v0.4.16"
   conx_test_blob: "https://github.com/DENA-Euskadi/dena-admin-conx-test/blob/PUBLIC-v0.4.16"
   
-  common_api_tree: "https://github.com/DENA-Euskadi/dena-common-api/tree/PUBLIC-v0.5.30"
-  common_api_blob: "https://github.com/DENA-Euskadi/dena-common-api/blob/PUBLIC-v0.5.30"
+  common_api_tree: "https://github.com/DENA-Euskadi/dena-common-api/tree/PUBLIC-v0.5.41"
+  common_api_blob: "https://github.com/DENA-Euskadi/dena-common-api/blob/PUBLIC-v0.5.41"
   
-  common_data_api_tree: "https://github.com/DENA-Euskadi/dena-common-data-api/tree/PUBLIC-v0.5.30"
-  common_data_api_blob: "https://github.com/DENA-Euskadi/dena-common-data-api/blob/PUBLIC-v0.5.30"
+  common_data_api_tree: "https://github.com/DENA-Euskadi/dena-common-data-api/tree/PUBLIC-v0.5.41"
+  common_data_api_blob: "https://github.com/DENA-Euskadi/dena-common-data-api/blob/PUBLIC-v0.5.41"
   
-  common_interop_api_tree: "https://github.com/DENA-Euskadi/dena-common-interop-api/tree/PUBLIC-v0.5.30"
-  common_interop_api_blob: "https://github.com/DENA-Euskadi/dena-common-interop-api/blob/PUBLIC-v0.5.30"
+  common_interop_api_tree: "https://github.com/DENA-Euskadi/dena-common-interop-api/tree/PUBLIC-v0.5.41"
+  common_interop_api_blob: "https://github.com/DENA-Euskadi/dena-common-interop-api/blob/PUBLIC-v0.5.41"
   
-  interop_test_tree: "https://github.com/DENA-Euskadi/dena-interop-common-data-test/tree/PUBLIC-v0.5.30"
-  interop_test_blob: "https://github.com/DENA-Euskadi/dena-interop-common-data-test/blob/PUBLIC-v0.5.30"
+  interop_test_tree: "https://github.com/DENA-Euskadi/dena-interop-common-data-test/tree/PUBLIC-v0.5.41"
+  interop_test_blob: "https://github.com/DENA-Euskadi/dena-interop-common-data-test/blob/PUBLIC-v0.5.41"
   
   # Release descargable del Admin Proxy Person-Sync (assets/index.md)
   person_sync_proxy_version: "v0.5.30"

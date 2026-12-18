@@ -28,6 +28,7 @@ flowchart LR
     BASE --> CHANGED["lastChangedAt<br/><i>azken aldaketa jatorrian</i>"]
     BASE --> ADMIN["originAdmin<br/><i>oid · id · dir3Id</i>"]
     BASE --> PERSON["aboutPerson<br/><i>oid · id</i>"]
+    BASE --> ORGUNITS["participatingOrgUnits[]<br/><i>orgUnit · role</i>"]
 
     style BASE fill:#e1d5e7,stroke:#9673a6,color:#000000,rx:8,ry:8
     style OID fill:#dae8fc,stroke:#6c8ebf,color:#000000,rx:6,ry:6
@@ -36,6 +37,7 @@ flowchart LR
     style CHANGED fill:#dae8fc,stroke:#6c8ebf,color:#000000,rx:6,ry:6
     style ADMIN fill:#fff2cc,stroke:#d6b656,color:#000000,rx:6,ry:6
     style PERSON fill:#fff2cc,stroke:#d6b656,color:#000000,rx:6,ry:6
+    style ORGUNITS fill:#efe0d3,stroke:#a1887f,color:#000000,rx:6,ry:6
 ```
 
 | Kolorea | Esanahia |
@@ -44,6 +46,7 @@ flowchart LR
 | 🔵 Urdin argia | Derrigorrezko eremuak (oid, id) |
 | 🟢 Berde | Sarbide-URLak |
 | 🟡 Horia | Aukerako eremuak (DENAk automatikoki osatutako erreferentziak) |
+| 🟤 Marroia | Unitate organiko parte-hartzaileen zerrenda (aukerakoa) |
 
 ---
 
@@ -57,6 +60,7 @@ flowchart LR
 | `lastChangedAt` | `Instant` | ✅ | Datuaren azken aldaketa jatorrian. **Oso garrantzitsua**: DENA-COREk erabiltzen du UIan NEW/UPDATED/UNCHANGED egoera kalkulatzeko |
 | `originAdmin` | `OrgAdminRef` | ❌ | Jatorrizko administrazioaren erreferentzia. Ez bada ematen, DENAk automatikoki osatzen du |
 | `aboutPerson` | `PersonRef` | ❌ | Objektuak aipatzen duen pertsonaren erreferentzia. Ez bada ematen, DENAk automatikoki osatzen du |
+| `participatingOrgUnits` | `Array` | ❌ | Datuan parte hartzen duten administrazioaren unitate organikoak, bakoitza bere rolarekin. Ikusi [xehetasuna](#participatingorgunits-en-xehetasuna) |
 
 ---
 
@@ -80,17 +84,26 @@ Datuaren azken aldaketaren unea (ISO 8601 formatua) **administrazioaren jatorriz
 
 ## `originAdmin`-en xehetasuna
 
-Datua sortzen duen administrazioa identifikatzen du. [OrgAdminRef](../../semantica-base/modelo/org-admin-ref.md) bat da. Aukerakoa da DENAk eskaeraren testuingurutik ondorioztatu dezakeelako.
+**Datua zein administraziorena den** identifikatzen du. [OrgAdminRef](../../semantica-base/modelo/org-admin-ref.md) bat da eta DENAn alta emanda egon behar du. Administrazio horretako sail bat adierazteko, erabili [`participatingOrgUnits`](#participatingorgunits-en-xehetasuna).
+
+Nahikoa da eremu hauetako **bat**. DENAk gainerakoak bere direktoriotik lortzen ditu:
+
+| Eremua | Deskribapena |
+|--------|--------------|
+| `id` | Administrazioaren identifikatzailea (adibidez, bere IFZ) |
+| `dir3Id` | DIR3 kodea |
+| `oid` | DENAren barne-identifikatzailea |
 
 ```json
 {
-  "originAdmin": {
-    "oid": "6AE83A0C-2202-4666-9857-3334C14663A2",
-    "id": "S4833001C",
-    "dir3Id": "EA0000001"
-  }
+  "originAdmin": { "id": "S4833001C" }
 }
 ```
+
+Aukerakoa da. Bidali datua **erantzuten duen administrazioarena ez denean**, adibidez sistema berak hainbat administrazioren datuak ematen dituenean.
+
+!!! info "Automatikoki betetzen da (0.5.41 bertsiotik aurrera)"
+    `originAdmin` bidaltzen ez bada edo hutsik iristen bada, DENAk jatorrizko eskaeraren administrazioarekin osatzen du. Gauza bera gertatzen da [`aboutPerson`](#aboutperson-en-xehetasuna) eremuarekin. DENAk eremu hauek informatu gabe daudenean bakarrik osatzen ditu.
 
 ---
 
@@ -148,6 +161,65 @@ Egoitza elektronikoko objekturako sarbidea ematen duten URLen array-a. Elementu 
 
 ---
 
+## `participatingOrgUnits`-en xehetasuna
+
+Datuan parte hartzen duten administrazioaren **unitate organikoen** (sailak, arloak, zerbitzuak…) zerrenda, bakoitza bere **rolarekin**. Aukerakoa da eta edozein datu-motak eraman dezake. `originAdmin`-ek administrazioa identifikatzen du; eremu honek, aldiz, administrazio horretako zein unitatek parte hartzen duten adierazten du.
+
+Hainbat unitate tartean daudenean, datua nork kudeatzen duen, ebazten duen edo datuari buruzko kontsultak nork erantzuten dituen adierazteko balio du. Ordenak axola du: DENAk unitate bakarra behar badu eta rol zehatzik eskatzen ez bazaio, zerrendako **lehenengoa** hartzen du; beraz, bidali lehenik nagusia. Rol bera duten hainbat badaude, rol horretako lehenengoa erabiltzen da. Unitate bakarra ezagutzen baduzu, bidali hori bakarrik, eta erabili `OTHER` rolik egokitzen ez bada.
+
+Elementu bakoitzak beti bi eremu hauek ditu:
+
+| Eremua | Mota | Deskribapena |
+|--------|------|--------------|
+| `orgUnit` | `Object` | Unitate organikoa: identifikatzaileak (`oid`, `id`, `dir3Id`), hizkuntzaren araberako izena eta URLak. Bere egitura [Unitate Organikoa](./unidad-organica.md) dokumentuan dago |
+| `role` | `String` (enum) | Unitate horrek datuan betetzen duen zeregina |
+
+### Rolak (`role`)
+
+| Kodea | Deskribapena |
+|-------|--------------|
+| `RESPONSIBLE` | Unitate arduraduna |
+| `MANAGING` | Unitate kudeatzailea (izapidetzailea) |
+| `INFORMER` | Unitate informatzailea |
+| `SOLVER` | Unitate ebazlea |
+| `OTHER` | Beste rol bat |
+
+Bi unitateko adibidea:
+
+```json
+{
+  "participatingOrgUnits": [
+    {
+      "orgUnit": {
+        "oid": "ORG-OID-001",
+        "id": "ORG-URBANISMO",
+        "dir3Id": "EA0000001",
+        "displayNameByLanguage": {
+          "SPANISH": "Departamento de Urbanismo",
+          "BASQUE": "Hirigintza Saila"
+        }
+      },
+      "role": "MANAGING"
+    },
+    {
+      "orgUnit": {
+        "oid": "ORG-OID-002",
+        "id": "ORG-MEDIO-AMBIENTE",
+        "displayNameByLanguage": {
+          "SPANISH": "Departamento de Medio Ambiente",
+          "BASQUE": "Ingurumen Saila"
+        }
+      },
+      "role": "INFORMER"
+    }
+  ]
+}
+```
+
+`orgUnit`-en derrigorrezko eremuak eta betetzeko gomendioak [Unitate Organikoa](./unidad-organica.md) dokumentuan daude.
+
+---
+
 ## Eremu komunekin adibide osoa
 
 ```json
@@ -165,6 +237,15 @@ Egoitza elektronikoko objekturako sarbidea ematen duten URLen array-a. Elementu 
     "oid": "DAA35E71-5B28-44BF-9DAE-A412E1CEC538",
     "id": "12345678A"
   },
+  "participatingOrgUnits": [
+    {
+      "orgUnit": {
+        "id": "ORG-URBANISMO",
+        "displayNameByLanguage": { "SPANISH": "Departamento de Urbanismo", "BASQUE": "Hirigintza Saila" }
+      },
+      "role": "MANAGING"
+    }
+  ],
   "urls": [
     { "id": "main", "value": "https://sede.miadmin.eus/expediente/EXP-2024-00123", "lang": "SPANISH", "tags": ["default"] }
   ],
@@ -177,6 +258,7 @@ Egoitza elektronikoko objekturako sarbidea ematen duten URLen array-a. Elementu 
 ## Administrazioarentzako oharrak
 
 - `originAdmin` eta `aboutPerson` eremuak **aukerakoak** dira. Administrazioak ez baditu sartzen, DENAk automatikoki osatuko ditu eskaeraren testuingurutik.
+- `participatingOrgUnits` eremua **aukerakoa** da. Bidaltzen baduzu, ordenak axola du: lehenengo unitatea da lehenespenez hartzen dena. Ikusi [xehetasuna](#participatingorgunits-en-xehetasuna).
 - Gomendatzen da gutxienez `default` tag-arekin URL bat sartzea onartutako hizkuntza bakoitzeko (gaztelania eta euskera gutxienez).
 - `oid` eremua bakarra izan behar da administrazioaren sisteman objektu mota horretarako.
 - `id` eremua herritarrak ezagutzen duen negozio-identifikatzailea izan behar da (adib.: egoitzan ikusgai dagoen espediente-zenbakia).

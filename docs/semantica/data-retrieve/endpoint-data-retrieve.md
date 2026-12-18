@@ -17,12 +17,13 @@ Authorization: Bearer <token> (si OAuth está configurado)
 
 ## Request
 
-La administración recibe del conector DENA una petición con un objeto `context` (persona, tipo de dato y administración) y un `payload` con la petición de recuperación. Estos son los campos relevantes que debe leer la administración:
+La administración recibe del conector DENA un mensaje con dos objetos: `context` (persona, tipo de dato y administración) y `payload` (la petición de recuperación). Estos son los campos que debe leer:
 
 ```json
 {
   "context": {
     "message": { "type": "CLIENT_RETRIEVE_REQ", "correlationId": "550e8400-e29b-41d4-a716-446655440000" },
+    "originAdmin": { "id": "dena_connector" },
     "destinationAdmin": { "id": "ADMIN-001" },
     "subjectPerson": { "id": "12345678A" },
     "dataType": { "id": "ADMINISTRATIVE_RECORD" }
@@ -30,21 +31,41 @@ La administración recibe del conector DENA una petición con un objeto `context
   "payload": {
     "dataType": { "id": "ADMINISTRATIVE_RECORD" },
     "admin": { "id": "ADMIN-001" },
-    "person": { "id": "12345678A" }
+    "person": { "id": "12345678A" },
+    "clientInstallment": "ED4576E0-DF47-4D2F-B039-A91228B3F09E",
+    "dataOriginInstanceId": "DEFAULT",
+    "page": { "firstItemPosition": 0, "numberOfItemsToBeReturned": 50 },
+    "coldStart": true
   }
 }
 ```
 
+**Campos de `context`**
+
 | Campo | Obligatorio | Descripción |
 |-------|:-----------:|-------------|
+| `context.message.type` | ✅ | Tipo de mensaje: `CLIENT_RETRIEVE_REQ` |
+| `context.message.correlationId` | ✅ | Identificador de correlación de los mensajes de esta petición |
 | `context.subjectPerson.id` | ✅ | DNI/NIE/NIF de la persona cuyos datos se solicitan |
 | `context.dataType.id` | ✅ | Tipo de dato solicitado (ID externo SCREAMING_SNAKE_CASE): `ADMINISTRATIVE_RECORD`, `ADMINISTRATIVE_NOTICE`, `PAYMENT_ONE_OFF_PAYMENT`, `PAYMENT_DIRECT_DEBIT_PAYMENT`, `SCHEDULE`, `PERSON_DATA`, `PERSON_CREDENTIAL`, `PERSON_CREDENTIAL_FOR_BASQUE_LANGUAGE_DEGREE`, `ECONOMIC_BENEFIT`, `ADMINISTRATIVE_LEDGER`, `ADMINISTRATIVE_PERSON_REGISTER`, y variantes de registro de persona, `PERSON_ENROLLMENT`, `PERSON_ACADEMIC_ENROLLMENT`, `PERSON_MEDICAL_DATA`. Ver [catálogo completo](../semantica-base/modelo/data-type-ref.md) |
 | `context.destinationAdmin.id` | ✅ | Identificador de la administración de destino (la que sirve los datos) |
-| `context.originAdmin.id` | ❌ | Identificador del origen de la petición (el conector DENA) |
+| `context.originAdmin.id` | ❌ | Origen de la petición: el conector DENA (valor `dena_connector`) |
+
+**Campos de `payload`**
+
+| Campo | Obligatorio | Descripción |
+|-------|:-----------:|-------------|
+| `payload.dataType.id` | ✅ | Tipo de dato solicitado (igual que `context.dataType.id`) |
+| `payload.admin.id` | ✅ | Administración que sirve los datos (igual que `context.destinationAdmin.id`) |
+| `payload.person.id` | ✅ | Persona cuyos datos se solicitan (igual que `context.subjectPerson.id`) |
+| `payload.clientInstallment` | ✅ | Identificador de la instalación cliente que origina la petición |
+| `payload.dataOriginInstanceId` | ❌ | Identificador de la instancia del origen de datos |
+| `payload.page` | ❌ | Paginación: `firstItemPosition` es la posición del primer elemento y `numberOfItemsToBeReturned` cuántos se piden. La respuesta devuelve el total en `itemsPagingContext` |
+| `payload.coldStart` | ❌ | `true` en la primera recuperación de este tipo de dato para la persona, tras su inscripción ([arranque en frío](../../arquitectura/configuracion.md)). Si no viene o es `null`, es una petición normal. Desde la versión 0.5.41 |
 
 !!! info "Nombres de los campos"
 
-    Dentro de `context` los campos se llaman `subjectPerson`, `dataType` y `destinationAdmin` (**no** `administration`). El `payload` interno repite la petición como `person` / `admin` / `dataType`. Para implementar el endpoint basta con leer `context.subjectPerson.id` y `context.dataType.id` (y `context.destinationAdmin.id` si sirves varias administraciones).
+    En `context` los campos se llaman `subjectPerson`, `dataType` y `destinationAdmin` (**no** `administration`). En `payload` se llaman `person`, `dataType` y `admin`. Para implementar el endpoint basta con leer `context.subjectPerson.id` y `context.dataType.id` (y `context.destinationAdmin.id` si sirves varias administraciones).
 
 ---
 
@@ -75,12 +96,10 @@ La administración recibe del conector DENA una petición con un objeto `context
           "originAdmin": { "id": "ADMIN-001" },
           "aboutPerson": { "id": "12345678A" },
           "service": {
-            "nameByLanguage": { "SPANISH": "Licencias de actividad", "BASQUE": "Jarduera-lizentziak" },
-            "originRef": { "id": "SRV-LIC-ACT" }
+            "nameByLanguage": { "SPANISH": "Licencias de actividad", "BASQUE": "Jarduera-lizentziak" }
           },
           "procedure": {
-            "nameByLanguage": { "SPANISH": "Solicitud de licencia de apertura", "BASQUE": "Irekiera-lizentzia eskaera" },
-            "originRef": { "id": "PROC-LIC-APER" }
+            "nameByLanguage": { "SPANISH": "Solicitud de licencia de apertura", "BASQUE": "Irekiera-lizentzia eskaera" }
           },
           "applicationData": {
             "date": "2024-03-14T09:00:00Z",
@@ -104,7 +123,10 @@ La administración recibe del conector DENA una petición con un objeto `context
 }
 ```
 
-> **Estructura de la respuesta** (`DN00DataRetrieveResponseFromAdmin`): el `code` (estado) va a nivel raíz, hermano de `context` y `payload`. Dentro de `payload`, `dataItems` es un array donde **cada elemento envuelve el objeto de negocio en un campo `data`** (`DN00DataRetrievedFromAdmin`), con un `proposedScheduleItems` opcional (citas que la administración propone mostrar al cliente). `itemsPagingContext` es opcional (paginación).
+> **Estructura de la respuesta** (`DN00DataRetrieveResponseFromAdmin`): `code` va a nivel raíz, junto a `context` y `payload`. Dentro de `payload`:
+>
+> - `dataItems`: array donde **cada elemento envuelve el objeto de negocio en `data`** (`DN00DataRetrievedFromAdmin`). Puede llevar un `proposedScheduleItems` opcional con citas que la administración propone mostrar al cliente.
+> - `itemsPagingContext` (opcional, para la paginación): `totalItemsCount` es el total de elementos disponibles y `startPosition` la posición del primer elemento devuelto. Ambos son enteros.
 
 ## Response sin datos (HTTP 200)
 
@@ -137,7 +159,11 @@ La administración recibe del conector DENA una petición con un objeto `context
 }
 ```
 
-### Códigos de estado (`code`)
+!!! note "DENA decide por el código HTTP"
+
+    DENA trata como error cualquier respuesta con un código HTTP distinto de `200` y no lee su cuerpo. Los campos `errorId` y `details` del ejemplo anterior no se procesan.
+
+## Códigos de estado (`code`)
 
 | Código | Descripción |
 |--------|-------------|
@@ -150,7 +176,7 @@ La administración recibe del conector DENA una petición con un objeto `context
 
 ## Tipos de objeto en `dataItems[].data`
 
-Cada elemento del array `dataItems` envuelve el objeto de negocio en su campo `data`. Ese objeto hereda los [campos comunes](./data/campos-comunes.md) (`oid`, `id`, `urls`, `originAdmin`, `aboutPerson`) y añade campos específicos según su tipo:
+Cada elemento del array `dataItems` envuelve el objeto de negocio en su campo `data`. Ese objeto hereda los [campos comunes](./data/campos-comunes.md) (`oid`, `id`, `urls`, `originAdmin`, `aboutPerson`, `participatingOrgUnits`) y añade campos específicos según su tipo:
 
 | `type` | Objeto | Documentación |
 |--------|--------|---------------|
@@ -287,13 +313,16 @@ Objetos auxiliares referenciados:
 
 ## Autenticación
 
-Si la administración requiere OAuth2, recibirá la cabecera:
+El conector DENA autentica la llamada según la configuración de seguridad de la administración:
 
-```
-Authorization: Bearer <access_token>
-```
+| Tipo | Qué envía el conector |
+|------|-----------------------|
+| OAuth2 | `Authorization: Bearer <access_token>`. El token se obtiene en el endpoint del proveedor de identidad (IdP) con el `clientId` y el secreto configurados |
+| Bearer | `Authorization: Bearer <token>` con un token fijo configurado |
+| Basic | `Authorization: Basic <credenciales>` |
+| API key | La clave en la cabecera cuyo nombre se configure |
 
-El token se obtiene automáticamente mediante client credentials.
+Si no hay configuración de seguridad, no se envía ninguna cabecera de autenticación.
 
 ---
 
@@ -305,7 +334,7 @@ El token se obtiene automáticamente mediante client credentials.
 | `400` | Petición malformada o parámetros inválidos |
 | `401` | No autorizado (token inválido o expirado) |
 | `403` | Prohibido (sin permisos) |
-| `404` | Persona no encontrada |
+| `404` | Persona no encontrada. DENA lo trata como error, no como ausencia de datos |
 | `500` | Error interno |
 | `503` | Servicio no disponible |
 
@@ -321,7 +350,7 @@ El token se obtiene automáticamente mediante client credentials.
 6. Incluir URLs de acceso a la sede electrónica cuando sea posible
 7. Respetar los códigos HTTP estándar
 8. Devolver HTTP 200 con `dataItems: []` cuando no hay datos (no usar 404)
-9. Responder en menos de 30 segundos
+9. Responder en menos de 10 segundos. DENA espera 10 segundos por intento y 30 en total, y puede reintentar la petición (hasta 3 intentos), así que la misma petición puede llegar más de una vez
 10. Usar `code: "OK"` en respuestas exitosas y `code: "CLIENT_ERR"` o `code: "SERVER_ERR"` en errores
 
 ---
@@ -330,10 +359,10 @@ El token se obtiene automáticamente mediante client credentials.
 
 | Documento | Contenido |
 |-----------|----------|
-| [campos-comunes.md](./data/campos-comunes.md) | Campos heredados por todos los objetos (`oid`, `id`, `urls`, `originAdmin`, `aboutPerson`) |
+| [campos-comunes.md](./data/campos-comunes.md) | Campos heredados por todos los objetos (`oid`, `id`, `urls`, `originAdmin`, `aboutPerson`, `participatingOrgUnits`) |
 | [expediente.md](./data/expediente.md) | Expediente administrativo |
 | [notificacion.md](./data/notificacion.md) | Notificación / comunicación |
-| [registro-oficial.md](./data/registro-oficial.md) | Asiento registral |
+| [libro-registro.md](./data/libro-registro.md) | Libro registro (Entradas/Salidas) |
 | [pago.md](./data/pago.md) | Pago único y domiciliación |
 | [cita.md](./data/cita.md) | Cita previa / elemento de agenda |
 | [servicio-administrativo.md](./data/servicio-administrativo.md) | Servicio y procedimiento |

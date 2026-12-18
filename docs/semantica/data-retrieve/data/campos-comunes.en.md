@@ -28,6 +28,7 @@ flowchart LR
     BASE --> CHANGED["lastChangedAt<br/><i>last change at origin</i>"]
     BASE --> ADMIN["originAdmin<br/><i>oid · id · dir3Id</i>"]
     BASE --> PERSON["aboutPerson<br/><i>oid · id</i>"]
+    BASE --> ORGUNITS["participatingOrgUnits[]<br/><i>orgUnit · role</i>"]
 
     style BASE fill:#e1d5e7,stroke:#9673a6,color:#000000,rx:8,ry:8
     style OID fill:#dae8fc,stroke:#6c8ebf,color:#000000,rx:6,ry:6
@@ -36,6 +37,7 @@ flowchart LR
     style CHANGED fill:#dae8fc,stroke:#6c8ebf,color:#000000,rx:6,ry:6
     style ADMIN fill:#fff2cc,stroke:#d6b656,color:#000000,rx:6,ry:6
     style PERSON fill:#fff2cc,stroke:#d6b656,color:#000000,rx:6,ry:6
+    style ORGUNITS fill:#efe0d3,stroke:#a1887f,color:#000000,rx:6,ry:6
 ```
 
 | Colour | Meaning |
@@ -44,6 +46,7 @@ flowchart LR
 | 🔵 Light blue | Mandatory fields (oid, id) |
 | 🟢 Green | Access URLs |
 | 🟡 Yellow | Optional fields (refs auto-completed by DENA) |
+| 🟤 Brown | List of participating organisational units (optional) |
 
 ---
 
@@ -57,6 +60,7 @@ flowchart LR
 | `lastChangedAt` | `Instant` | ✅ | Last change of the data at the origin. **Very important**: DENA-CORE uses it to compute the NEW/UPDATED/UNCHANGED state in the UI |
 | `originAdmin` | `OrgAdminRef` | ❌ | Reference to the originating administration. If not provided, DENA completes it automatically |
 | `aboutPerson` | `PersonRef` | ❌ | Reference to the person the object is about. If not provided, DENA completes it automatically |
+| `participatingOrgUnits` | `Array` | ❌ | Organisational units of the administration involved in the data, each with its role. See [detail](#detail-of-participatingorgunits) |
 
 ---
 
@@ -80,17 +84,26 @@ Instant (ISO 8601 format) of the last change of the data **in the administration
 
 ## Detail of `originAdmin`
 
-Identifies the administration that generates the data. It is an [OrgAdminRef](../../semantica-base/modelo/org-admin-ref.md). It is optional because DENA can infer it from the request context.
+Identifies the **administration the data belongs to**. It is an [OrgAdminRef](../../semantica-base/modelo/org-admin-ref.md) and must be registered in DENA. To indicate a department of that administration, use [`participatingOrgUnits`](#detail-of-participatingorgunits).
+
+**One** of these fields is enough. DENA obtains the rest from its directory:
+
+| Field | Description |
+|-------|-------------|
+| `id` | Identifier of the administration (for example, its NIF) |
+| `dir3Id` | DIR3 code |
+| `oid` | DENA internal identifier |
 
 ```json
 {
-  "originAdmin": {
-    "oid": "6AE83A0C-2202-4666-9857-3334C14663A2",
-    "id": "S4833001C",
-    "dir3Id": "EA0000001"
-  }
+  "originAdmin": { "id": "S4833001C" }
 }
 ```
+
+It is optional. Send it when the data **does not belong to the administration that responds**, for example if a single system serves data for several administrations.
+
+!!! info "Filled in automatically (since version 0.5.41)"
+    If `originAdmin` is not sent or arrives empty, DENA completes it with the administration of the original request. The same applies to [`aboutPerson`](#detail-of-aboutperson). DENA only completes these fields when they are not provided.
 
 ---
 
@@ -148,6 +161,65 @@ Array of URLs that provide access to the object in the e-government portal. Each
 
 ---
 
+## Detail of `participatingOrgUnits`
+
+List of the **organisational units** of the administration (departments, areas, services…) involved in the data, each with its **role**. It is optional and any data type can carry it. Unlike `originAdmin`, which identifies the administration, this field indicates which units of that administration are involved.
+
+It is used to show who manages, resolves or handles enquiries about a piece of data when several units are involved. Order matters: if DENA needs a single unit and no specific role is requested, it takes the **first** one in the list, so send the main one first. If several units have the same role, the first one with that role is used. If you only know one unit, send only that one, and use `OTHER` if no role fits.
+
+Each element always carries these two fields:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `orgUnit` | `Object` | The organisational unit: identifiers (`oid`, `id`, `dir3Id`), name by language and URLs. Its structure is described in [Organisational Unit](./unidad-organica.md) |
+| `role` | `String` (enum) | The role that unit plays in the data |
+
+### Roles (`role`)
+
+| Code | Description |
+|------|-------------|
+| `RESPONSIBLE` | Responsible unit |
+| `MANAGING` | Managing (processing) unit |
+| `INFORMER` | Informing unit |
+| `SOLVER` | Resolving unit |
+| `OTHER` | Other role |
+
+Example with two units:
+
+```json
+{
+  "participatingOrgUnits": [
+    {
+      "orgUnit": {
+        "oid": "ORG-OID-001",
+        "id": "ORG-URBANISMO",
+        "dir3Id": "EA0000001",
+        "displayNameByLanguage": {
+          "SPANISH": "Departamento de Urbanismo",
+          "BASQUE": "Hirigintza Saila"
+        }
+      },
+      "role": "MANAGING"
+    },
+    {
+      "orgUnit": {
+        "oid": "ORG-OID-002",
+        "id": "ORG-MEDIO-AMBIENTE",
+        "displayNameByLanguage": {
+          "SPANISH": "Departamento de Medio Ambiente",
+          "BASQUE": "Ingurumen Saila"
+        }
+      },
+      "role": "INFORMER"
+    }
+  ]
+}
+```
+
+The mandatory fields of `orgUnit` and the recommendations for filling it in are in [Organisational Unit](./unidad-organica.md).
+
+---
+
 ## Full example with common fields
 
 ```json
@@ -165,6 +237,15 @@ Array of URLs that provide access to the object in the e-government portal. Each
     "oid": "DAA35E71-5B28-44BF-9DAE-A412E1CEC538",
     "id": "12345678A"
   },
+  "participatingOrgUnits": [
+    {
+      "orgUnit": {
+        "id": "ORG-URBANISMO",
+        "displayNameByLanguage": { "SPANISH": "Departamento de Urbanismo", "BASQUE": "Hirigintza Saila" }
+      },
+      "role": "MANAGING"
+    }
+  ],
   "urls": [
     { "id": "main", "value": "https://sede.miadmin.eus/expediente/EXP-2024-00123", "lang": "SPANISH", "tags": ["default"] }
   ],
@@ -177,6 +258,7 @@ Array of URLs that provide access to the object in the e-government portal. Each
 ## Notes for the administration
 
 - The `originAdmin` and `aboutPerson` fields are **optional**. If the administration does not include them, DENA will complete them automatically from the request context.
+- The `participatingOrgUnits` field is **optional**. If you send it, order matters: the first unit is the one taken by default. See [detail](#detail-of-participatingorgunits).
 - It is recommended to include at least one URL with the `default` tag for each supported language (Spanish and Basque as a minimum).
 - The `oid` field must be unique within the administration's system for that object type.
 - The `id` field must be the business identifier that the person recognises (e.g. the record number visible in the portal).

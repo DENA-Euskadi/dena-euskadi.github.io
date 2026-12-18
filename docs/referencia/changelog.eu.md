@@ -4,9 +4,47 @@ DENA dokumentazioaren bertsio-historia.
 
 ---
 
-## v0.5.30 <small>— 2026-12-02</small> { #v0530 }
+## v0.5.41 <small>— 2026-12-18</small> { #v0541 }
 
 !!! success "Oraingoa"
+
+**Administrazioentzako login-endpoint bakar berria, `coldStart` eremua Data-Retrieve-n eta `participatingOrgUnits` eremu komun gisa.**
+
+Data-Retrieve:
+
+- :material-plus: `semantica/data-retrieve/data/campos-comunes.md` — **`participatingOrgUnits`**: objektu guztien eremu komun bihurtzen da. Dokumentatuta daude bere eremuak (`orgUnit`, `role`), rolak (`RESPONSIBLE`, `MANAGING`, `INFORMER`, `SOLVER`, `OTHER`) eta DENAk unitate bakarra behar duenean zerrendako lehenengoa hartzen duela
+- :material-refresh: `campos-comunes.md` — **`originAdmin`**: datua zein administraziorena den identifikatzen du; nahikoa da `id`, `dir3Id` edo `oid` eremuetako bat. DENAk `originAdmin` eta `aboutPerson` osatzen ditu informatu gabe datozenean
+- :material-plus: `endpoint-data-retrieve.md` — **`payload.coldStart`**: `true`, pertsonarentzat datu-mota baten lehen berreskuratzean, inskripzioaren ondoren
+- :material-refresh: `endpoint-data-retrieve.md` eta `index.md` — **Eskaera**: konektoreak bidaltzen dituen eremu guztiak dokumentatuta, `context` eta `payload` artean banatuta (`message.type`, `originAdmin` `dena_connector` balioarekin, `clientInstallment`, `dataOriginInstanceId`, `page`). `DN00InteropRequestMessageBase` eta `DN00InteropResponseMessageBase` kodeetarako estekak
+- :material-refresh: `endpoint-data-retrieve.md` — **Erantzuna**: `itemsPagingContext` (`totalItemsCount`, `startPosition`); DENAk errore gisa hartzen du `200` ez den edozein HTTP kode eta ez du bere gorputza irakurtzen; `404` ez da "daturik ez" (erabili `200` `dataItems` hutsarekin)
+- :material-refresh: `endpoint-data-retrieve.md` — **Autentifikazioa**: konektoreak administraziora deitzeko erabiltzen dituen mekanismoak (OAuth2, Bearer, Basic, API key)
+- :material-refresh: `endpoint-data-retrieve.md` — **Denborak**: 10 s baino gutxiagoan erantzun; DENAk 10 s itxaroten du saiakera bakoitzeko, 30 s guztira, eta 3 aldiz arte errepikatzen du
+- :material-bug: Adibideetan `originRef` kendu da `service` eta `procedure` eremuetatik (ez dago jada ereduan)
+- :material-bug: `index.md`: `denaComponentId` `DENA_ADMIN` → `ADMIN`; HTTP kodeen taula endpointaren orriarekin lerrokatuta
+
+Autentifikazioa:
+
+- :material-plus: `autenticacion/administracion-core-dena/index.md` — **Login-endpoint bakarra**: `POST /admin-client/idb/api/interop/idb/auth/openid-connect/token` (OAuth2 `client_credentials`), bera administrazio eta ingurune guztietarako. Keycloak-i zuzenean deitu beharrean erabiltzen da
+- :material-refresh: `administracion-core-dena/index.md` — erroreen formatua (`message`, `code`, `path`, `timestamp`; `1002` derrigorrezko eremua falta da, `1004` `grant_type` baliogabea), ez da refresh tokenik itzultzen, eta adibide osoak tokena lortzen du Metadata-Sync-era deitu aurretik
+- :material-refresh: `seguridad/index.md` (3. fluxua) eta `guia-inicio/ejemplo-end-to-end.md` login-endpoint berrira eguneratuta
+
+End-to-end adibidea (`guia-inicio/ejemplo-end-to-end.md`):
+
+- :material-bug: Metadata-Sync-en URLa zuzenduta: `/sync/api/admin/interop/sync/metadata`
+- :material-bug: Data-Retrieve-ren eskaera eta erantzuna endpointaren orriarekin lerrokatuta (`destinationAdmin`, `ADMINISTRATIVE_RECORD`, `payload`, `data.type`, `recordData`); egiaztapen-zerrenda 10 s-ko erantzun-denborarekin
+- :material-plus: DENAri egindako deietan derrigorrezkoak diren segurtasun-goiburuei buruzko oharra
+
+JSON Schema:
+
+- :material-plus: `adjuntos/json-schema.md` — estandarraren bertsioari buruzko oharra (draft 2020-12)
+
+Bertsioak:
+
+- :material-refresh: `dena-common-api`, `dena-common-interop-api`, `dena-common-data-api` eta `dena-interop-common-data-test` kodeetarako estekak `PUBLIC-v0.5.41` etiketara eguneratuta
+
+---
+
+## v0.5.30 <small>— 2026-12-02</small> { #v0530 }
 
 **Pertsonaren semantika osoa (`PERSON_DATA`), Garapen-assetak orri berria eta Person Push-en kontratua zuzenduta.**
 

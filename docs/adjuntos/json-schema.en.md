@@ -10,6 +10,16 @@
     - **Generate types / clients** in your language (TypeScript, Java, Python…) from the schema.
     - **Look up** at a glance the fields, types and allowed enum values.
 
+!!! note "Standard version: draft 2020-12"
+
+    JSON Schema is a standard for describing the structure of a JSON and validating documents against that description. **Draft 2020-12** is the version of the standard, from December 2020, in which this schema is written. The file itself declares it:
+
+    ```json
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+    ```
+
+    In JSON Schema all versions are called *draft*, including the stable ones.
+
 ---
 
 ## Accessing the schema

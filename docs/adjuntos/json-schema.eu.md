@@ -10,6 +10,16 @@
     - Zure hizkuntzan **motak / bezeroak sortzeko** (TypeScript, Java, Python…) eskematik abiatuta.
     - Onartutako eremuak, motak eta enum balioak begi-kolpe batez **kontsultatzeko**.
 
+!!! note "Estandarraren bertsioa: draft 2020-12"
+
+    JSON Schema JSON baten egitura deskribatzeko eta dokumentuak deskribapen horren aurka balioztatzeko estandarra da. **Draft 2020-12** estandarraren bertsioa da, 2020ko abenduko bertsioa, eta eskema hau bertsio horretan idatzita dago. Fitxategiak berak adierazten du:
+
+    ```json
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+    ```
+
+    JSON Schema-n bertsio guztiei *draft* deitzen zaie, egonkorrei ere bai.
+
 ---
 
 ## Deskarga
