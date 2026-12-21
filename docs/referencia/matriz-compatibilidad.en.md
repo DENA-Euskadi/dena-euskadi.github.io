@@ -28,8 +28,12 @@ Which endpoints are mandatory or optional depending on your integration type?
 |---|---|---|
 | `POST` Data-Retrieve (configurable URL; e.g. `/api/retrieveData`) | :material-domain: Administration | :material-swap-horizontal: DENA |
 | `POST` Person Push (configurable URL) | :material-domain: Administration | :material-swap-horizontal: DENA |
-| `POST https://api-batera.pre.dena.eus/sync/api/admin/interop/sync/metadata` (Metadata-Sync) | :material-swap-horizontal: DENA | :material-domain: Administration |
+| `POST ${BASE_URL}/sync/api/admin/interop/sync/metadata` (Metadata-Sync) | :material-swap-horizontal: DENA | :material-domain: Administration |
 | `POST /api/admin/persons/sync/...` (Person-Sync Pull: bespokes/pregens) | :material-swap-horizontal: DENA | :material-domain: Administration |
+
+!!! note
+
+    `BASE_URL` is the DENA base URL. Replace `BASE_URL` with the URL of your environment and network (see [Environments and URLs](../guia-inicio/entornos.md)). In PRO it is only available through Euskalsarea.
 
 > The endpoints **implemented by the administration** (Data-Retrieve and Person Push) are exposed at the URL the administration configures in DENA; the routes shown are examples/reference. The endpoints **implemented by DENA** (Metadata-Sync and Person-Sync Pull) have a fixed route.
 

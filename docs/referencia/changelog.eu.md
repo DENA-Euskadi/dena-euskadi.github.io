@@ -14,8 +14,8 @@ Data-Retrieve:
 
 - :material-plus: `semantica/data-retrieve/data/campos-comunes.md` — **`participatingOrgUnits`**: objektu guztien eremu komun bihurtzen da. Dokumentatuta daude bere eremuak (`orgUnit`, `role`), rolak (`RESPONSIBLE`, `MANAGING`, `INFORMER`, `SOLVER`, `OTHER`) eta DENAk unitate bakarra behar duenean zerrendako lehenengoa hartzen duela
 - :material-refresh: `campos-comunes.md` — **`originAdmin`**: datua zein administraziorena den identifikatzen du; nahikoa da `id`, `dir3Id` edo `oid` eremuetako bat. DENAk `originAdmin` eta `aboutPerson` osatzen ditu informatu gabe datozenean
-- :material-plus: `endpoint-data-retrieve.md` — **`payload.coldStart`**: `true`, pertsonarentzat datu-mota baten lehen berreskuratzean, inskripzioaren ondoren
-- :material-refresh: `endpoint-data-retrieve.md` eta `index.md` — **Eskaera**: konektoreak bidaltzen dituen eremu guztiak dokumentatuta, `context` eta `payload` artean banatuta (`message.type`, `originAdmin` `dena_connector` balioarekin, `clientInstallment`, `dataOriginInstanceId`, `page`). `DN00InteropRequestMessageBase` eta `DN00InteropResponseMessageBase` kodeetarako estekak
+- :material-plus: `endpoint-data-retrieve.md` — **`payload.coldStart`**: `true`, datu-mota horren berreskuratzea administrazioak bidalitako SRMD batek ez, coldstart SRMD erregistro batek eragiten duenean ([hasiera hotza](../arquitectura/configuracion.md))
+- :material-refresh: `endpoint-data-retrieve.md` eta `index.md` — **Eskaera**: konektoreak bidaltzen dituen eremu guztiak dokumentatuta, `context` eta `payload` artean banatuta (`message.type`, `originAdmin` `dena_connector` balioarekin, `clientInstallment`, `dataOriginInstanceId`, `page`). `payload`-aren `DN00DataRetrieveRequest` klasea dokumentatuta
 - :material-refresh: `endpoint-data-retrieve.md` — **Erantzuna**: `itemsPagingContext` (`totalItemsCount`, `startPosition`); DENAk errore gisa hartzen du `200` ez den edozein HTTP kode eta ez du bere gorputza irakurtzen; `404` ez da "daturik ez" (erabili `200` `dataItems` hutsarekin)
 - :material-refresh: `endpoint-data-retrieve.md` — **Autentifikazioa**: konektoreak administraziora deitzeko erabiltzen dituen mekanismoak (OAuth2, Bearer, Basic, API key)
 - :material-refresh: `endpoint-data-retrieve.md` — **Denborak**: 10 s baino gutxiagoan erantzun; DENAk 10 s itxaroten du saiakera bakoitzeko, 30 s guztira, eta 3 aldiz arte errepikatzen du
@@ -33,6 +33,11 @@ End-to-end adibidea (`guia-inicio/ejemplo-end-to-end.md`):
 - :material-bug: Metadata-Sync-en URLa zuzenduta: `/sync/api/admin/interop/sync/metadata`
 - :material-bug: Data-Retrieve-ren eskaera eta erantzuna endpointaren orriarekin lerrokatuta (`destinationAdmin`, `ADMINISTRATIVE_RECORD`, `payload`, `data.type`, `recordData`); egiaztapen-zerrenda 10 s-ko erantzun-denborarekin
 - :material-plus: DENAri egindako deietan derrigorrezkoak diren segurtasun-goiburuei buruzko oharra
+
+Inguruneak eta URLak:
+
+- :material-plus: `guia-inicio/entornos.md` — PRE (Internet eta Euskalsarea) eta PRO (Euskalsarea bakarrik) inguruneen oinarri-URLak biltzen dituen orri berria, eta sarrera Lehen Urratsak menuan
+- :material-refresh: `administracion-core-dena/index.md`, `ejemplo-end-to-end.md`, `endpoint-sync-metadata.md` eta `matriz-compatibilidad.md` — URL finkoak `${BASE_URL}` bihurtzen dira, "Inguruneak eta URLak" orrira bideratzen duen ohar batekin
 
 JSON Schema:
 

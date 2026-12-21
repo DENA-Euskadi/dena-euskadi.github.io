@@ -14,8 +14,8 @@ Data-Retrieve:
 
 - :material-plus: `semantica/data-retrieve/data/campos-comunes.md` — **`participatingOrgUnits`**: pasa a ser campo común de todos los objetos. Documentados sus campos (`orgUnit`, `role`), los roles (`RESPONSIBLE`, `MANAGING`, `INFORMER`, `SOLVER`, `OTHER`) y que, si DENA necesita una sola unidad, toma la primera de la lista
 - :material-refresh: `campos-comunes.md` — **`originAdmin`**: identifica la administración a la que pertenece el dato; basta con uno de `id`, `dir3Id` u `oid`. DENA completa `originAdmin` y `aboutPerson` cuando no vienen informados
-- :material-plus: `endpoint-data-retrieve.md` — **`payload.coldStart`**: `true` en la primera recuperación de un tipo de dato para la persona, tras su inscripción
-- :material-refresh: `endpoint-data-retrieve.md` e `index.md` — **Request**: documentados todos los campos que envía el conector, separados en `context` y `payload` (`message.type`, `originAdmin` con valor `dena_connector`, `clientInstallment`, `dataOriginInstanceId`, `page`). Enlaces al código de `DN00InteropRequestMessageBase` y `DN00InteropResponseMessageBase`
+- :material-plus: `endpoint-data-retrieve.md` — **`payload.coldStart`**: `true` cuando la recuperación de ese tipo de dato se hace por un registro SRMD de coldstart y no por un SRMD enviado por la administración ([arranque en frío](../arquitectura/configuracion.md))
+- :material-refresh: `endpoint-data-retrieve.md` e `index.md` — **Request**: documentados todos los campos que envía el conector, separados en `context` y `payload` (`message.type`, `originAdmin` con valor `dena_connector`, `clientInstallment`, `dataOriginInstanceId`, `page`). Documentada la clase `DN00DataRetrieveRequest` del `payload`
 - :material-refresh: `endpoint-data-retrieve.md` — **Response**: `itemsPagingContext` (`totalItemsCount`, `startPosition`); DENA trata como error cualquier código HTTP distinto de `200` y no lee su cuerpo; `404` no equivale a "sin datos" (usar `200` con `dataItems` vacío)
 - :material-refresh: `endpoint-data-retrieve.md` — **Autenticación**: mecanismos que usa el conector para llamar a la administración (OAuth2, Bearer, Basic, API key)
 - :material-refresh: `endpoint-data-retrieve.md` — **Tiempos**: responder en menos de 10 s; DENA espera 10 s por intento, 30 s en total y reintenta hasta 3 veces
@@ -33,6 +33,11 @@ Ejemplo end-to-end (`guia-inicio/ejemplo-end-to-end.md`):
 - :material-bug: URL de Metadata-Sync corregida a `/sync/api/admin/interop/sync/metadata`
 - :material-bug: Request y response de Data-Retrieve alineadas con el endpoint (`destinationAdmin`, `ADMINISTRATIVE_RECORD`, `payload`, `data.type`, `recordData`); checklist con tiempo de respuesta de 10 s
 - :material-plus: Nota sobre las cabeceras de seguridad obligatorias en las llamadas a DENA
+
+Entornos y URLs:
+
+- :material-plus: `guia-inicio/entornos.md` — nueva página con las URLs base de PRE (Internet y Euskalsarea) y de PRO (solo Euskalsarea), y entrada en el menú de Primeros Pasos
+- :material-refresh: `administracion-core-dena/index.md`, `ejemplo-end-to-end.md`, `endpoint-sync-metadata.md` y `matriz-compatibilidad.md` — las URLs fijas pasan a `${BASE_URL}`, con una nota que remite a "Entornos y URLs"
 
 JSON Schema:
 

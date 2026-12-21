@@ -28,8 +28,12 @@ Zein endpoint dira nahitaezkoak edo aukerakoak zure integrazio-motaren arabera?
 |---|---|---|
 | `POST` Data-Retrieve (URL konfiguragarria; adib. `/api/retrieveData`) | :material-domain: Administrazioa | :material-swap-horizontal: DENA |
 | `POST` Person Push (URL konfiguragarria) | :material-domain: Administrazioa | :material-swap-horizontal: DENA |
-| `POST https://api-batera.pre.dena.eus/sync/api/admin/interop/sync/metadata` (Metadata-Sync) | :material-swap-horizontal: DENA | :material-domain: Administrazioa |
+| `POST ${BASE_URL}/sync/api/admin/interop/sync/metadata` (Metadata-Sync) | :material-swap-horizontal: DENA | :material-domain: Administrazioa |
 | `POST /api/admin/persons/sync/...` (Person-Sync Pull: bespokes/pregens) | :material-swap-horizontal: DENA | :material-domain: Administrazioa |
+
+!!! note
+
+    `BASE_URL` DENAren oinarri-URLa da. Ordezkatu `BASE_URL` zure ingurunearen eta sarearen URLarekin (ikus [Inguruneak eta URLak](../guia-inicio/entornos.md)). PRO-n Euskalsarea bidez bakarrik dago eskuragarri.
 
 > Administrazioak **inplementatzen dituen** endpoint-ak (Data-Retrieve eta Person Push) administrazioak DENAn konfiguratzen duen URLan erakusten dira; erakutsitako bideak adibideak/erreferentzia dira. DENAk **inplementatzen dituen** endpoint-ek (Metadata-Sync eta Person-Sync Pull) bide finkoa dute.
 

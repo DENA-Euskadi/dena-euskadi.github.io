@@ -6,6 +6,12 @@ dena:
   date: "2026-12-18"
   java_version: "21+"
   maven_version: "3.9+"
+
+# URLs base de DENA por entorno y red (guia-inicio/entornos.md)
+entornos:
+  pre_internet: "https://api-batera.pre.dena.eus"
+  pre_euskalsarea: "https://api-batera.pre.batera.euskalsarea.eus"
+  pro_euskalsarea: "https://api-batera.pro.batera.euskalsarea.eus"
   
 # NOTA: los repos de código (common_api, common_data_api, common_interop_api, interop_test) y
 # la propia documentación (docs) apuntan a PUBLIC-v0.5.41.

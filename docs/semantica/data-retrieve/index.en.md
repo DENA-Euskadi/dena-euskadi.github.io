@@ -187,8 +187,6 @@ The `id` of `dataType` corresponds to the marshallTypeId of each object (enum `D
 
 ## Request structure
 
-> **Code:** [DN00InteropRequestMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/request/DN00InteropRequestMessageBase.java)
-
 ```mermaid
 ---
 config:
@@ -311,7 +309,7 @@ flowchart LR
 | `payload.clientInstallment` | ✅ | Identifier of the client installation that originates the request |
 | `payload.dataOriginInstanceId` | ❌ | Identifier of the data origin instance |
 | `payload.page` | ❌ | Pagination: `firstItemPosition` is the position of the first item and `numberOfItemsToBeReturned` is how many are requested |
-| `payload.coldStart` | ❌ | `true` on the first retrieval of this data type for the person, after their enrollment. Since version 0.5.41 |
+| `payload.coldStart` | ❌ | `true` when the retrieval of that data type is triggered by a coldstart SRMD record and not by an SRMD sent by the administration ([cold start](../../arquitectura/configuracion.md)). Since version 0.5.41 |
 
 ### Message types (`message.type`)
 
@@ -334,8 +332,6 @@ Each time the message passes through a DENA component, a trace entry is added:
 ---
 
 ## Response structure
-
-> **Code:** [DN00InteropResponseMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/response/DN00InteropResponseMessageBase.java)
 
 ```mermaid
 ---

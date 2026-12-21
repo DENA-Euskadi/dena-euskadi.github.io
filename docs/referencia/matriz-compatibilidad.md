@@ -28,8 +28,12 @@
 |---|---|---|
 | `POST` Data-Retrieve (URL configurable; ej. `/api/retrieveData`) | :material-domain: Administración | :material-swap-horizontal: DENA |
 | `POST` Person Push (URL configurable) | :material-domain: Administración | :material-swap-horizontal: DENA |
-| `POST https://api-batera.pre.dena.eus/sync/api/admin/interop/sync/metadata` (Metadata-Sync) | :material-swap-horizontal: DENA | :material-domain: Administración |
+| `POST ${BASE_URL}/sync/api/admin/interop/sync/metadata` (Metadata-Sync) | :material-swap-horizontal: DENA | :material-domain: Administración |
 | `POST /api/admin/persons/sync/...` (Person-Sync Pull: bespokes/pregens) | :material-swap-horizontal: DENA | :material-domain: Administración |
+
+!!! note
+
+    `BASE_URL` es la URL base de DENA. Sustituye `BASE_URL` por la URL de tu entorno y red (ver [Entornos y URLs](../guia-inicio/entornos.md)). En PRO solo está disponible por Euskalsarea.
 
 > Los endpoints que **implementa la administración** (Data-Retrieve y Person Push) se exponen en la URL que la administración configure en DENA; las rutas mostradas son ejemplos/referencia. Los endpoints que **implementa DENA** (Metadata-Sync y Person-Sync Pull) tienen ruta fija.
 

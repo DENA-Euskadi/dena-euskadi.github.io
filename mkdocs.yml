@@ -128,6 +128,7 @@ nav:
       - Otra Documentación: semantica/otra-documentacion.md
   - Primeros Pasos:
       - Checklist de Onboarding: guia-inicio/onboarding.md
+      - Entornos y URLs: guia-inicio/entornos.md
       - Instalación: guia-inicio/instalacion.md
       - Ejemplo End-to-End: guia-inicio/ejemplo-end-to-end.md
       - Pruebas de Conectividad: guia-inicio/probar-comunicaciones.md
@@ -264,6 +265,7 @@ plugins:
             Modelos Base: Base Models
             Primeros Pasos: Getting Started
             Checklist de Onboarding: Onboarding Checklist
+            Entornos y URLs: Environments and URLs
             Instalación: Installation
             Ejemplo End-to-End: End-to-End Example
             Pruebas de Conectividad: Connectivity Tests
@@ -350,6 +352,7 @@ plugins:
             Modelos Base: Oinarrizko Ereduak
             Primeros Pasos: Lehen Urratsak
             Checklist de Onboarding: Onboardinga Egiaztapen-zerrenda
+            Entornos y URLs: Inguruneak eta URLak
             Instalación: Instalazioa
             Ejemplo End-to-End: End-to-End Adibidea
             Pruebas de Conectividad: Konektibitate Probak

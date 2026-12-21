@@ -187,8 +187,6 @@ flowchart LR
 
 ## Request-aren egitura
 
-> **Kodea:** [DN00InteropRequestMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/request/DN00InteropRequestMessageBase.java)
-
 ```mermaid
 ---
 config:
@@ -311,7 +309,7 @@ flowchart LR
 | `payload.clientInstallment` | ✅ | Eskaera sortzen duen bezero-instalazioaren identifikatzailea |
 | `payload.dataOriginInstanceId` | ❌ | Datu-iturburuaren instantziaren identifikatzailea |
 | `payload.page` | ❌ | Orrikatzea: `firstItemPosition` lehen elementuaren posizioa da eta `numberOfItemsToBeReturned` zenbat elementu eskatzen diren |
-| `payload.coldStart` | ❌ | `true`, pertsonarentzat datu-mota honen lehen berreskuratzean, inskripzioaren ondoren. 0.5.41 bertsiotik aurrera |
+| `payload.coldStart` | ❌ | `true`, datu-mota horren berreskuratzea administrazioak bidalitako SRMD batek ez, coldstart SRMD erregistro batek eragiten duenean ([hasiera hotza](../../arquitectura/configuracion.md)). 0.5.41 bertsiotik aurrera |
 
 ### Mezu motak (`message.type`)
 
@@ -334,8 +332,6 @@ Mezua DENAren osagai batetik pasatzen den bakoitzean, traza-sarrera bat gehitzen
 ---
 
 ## Response-aren egitura
-
-> **Kodea:** [DN00InteropResponseMessageBase.java]({{ repos.common_interop_api_blob }}/denaCommonInteropAPIModelClasses/src/main/java/dena/api/common/model/interop/response/DN00InteropResponseMessageBase.java)
 
 ```mermaid
 ---

@@ -7,6 +7,10 @@ Un flujo completo desde obtener credenciales hasta recibir datos, paso a paso co
     - Conectividad HTTPS hacia el entorno PRE de DENA
     - `curl` y `jq` instalados (o cualquier cliente HTTP)
 
+!!! note
+
+    `BASE_URL` es la URL base de DENA. Sustituye `BASE_URL` por la URL de tu entorno y red (ver [Entornos y URLs](../guia-inicio/entornos.md)). En PRO solo está disponible por Euskalsarea.
+
 ---
 
 ## Flujo completo
@@ -32,7 +36,7 @@ Este ejemplo muestra el flujo **Administración → DENA** (enviar Metadata-Sync
 
 ```bash
 # Variables de configuración
-TOKEN_URL="https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token"
+TOKEN_URL="${BASE_URL}/admin-client/idb/api/interop/idb/auth/openid-connect/token"
 CLIENT_ID="tu-client-id"
 CLIENT_SECRET="tu-client-secret"
 
@@ -69,9 +73,7 @@ echo "Token obtenido: ${TOKEN:0:20}..."
 Con el token obtenido, notifica a DENA que hay datos nuevos para una persona:
 
 ```bash
-DENA_URL="https://api-batera.pre.dena.eus"
-
-curl -s -X POST "${DENA_URL}/sync/api/admin/interop/sync/metadata" \
+curl -s -X POST "${BASE_URL}/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
@@ -238,10 +240,9 @@ Un script Bash que ejecuta todo el flujo end-to-end:
 set -e
 
 # === CONFIGURACION ===
-TOKEN_URL="https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token"
+TOKEN_URL="${BASE_URL}/admin-client/idb/api/interop/idb/auth/openid-connect/token"
 CLIENT_ID="${DENA_CLIENT_ID:?Configura DENA_CLIENT_ID}"
 CLIENT_SECRET="${DENA_CLIENT_SECRET:?Configura DENA_CLIENT_SECRET}"
-DENA_URL="https://api-batera.pre.dena.eus"
 ADMIN_ID="TU-ADMIN-ID"
 
 echo "=== 1. Obteniendo token ==="
@@ -263,7 +264,7 @@ echo "OK — Token valido por ${EXPIRES}s"
 
 echo ""
 echo "=== 2. Enviando SRMD ==="
-SRMD_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "${DENA_URL}/sync/api/admin/interop/sync/metadata" \
+SRMD_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "${BASE_URL}/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d "[{

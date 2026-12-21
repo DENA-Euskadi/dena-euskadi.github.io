@@ -7,6 +7,10 @@ Kredentzialak lortzeko momentutik datuak jasotzera arteko fluxu osoa, urratsez u
     - DENA-ren PRE ingurunerantz HTTPS konektibitatea izatea
     - `curl` eta `jq` instalatuta egotea (edo edozein HTTP bezero)
 
+!!! note
+
+    `BASE_URL` DENAren oinarri-URLa da. Ordezkatu `BASE_URL` zure ingurunearen eta sarearen URLarekin (ikus [Inguruneak eta URLak](../guia-inicio/entornos.md)). PRO-n Euskalsarea bidez bakarrik dago eskuragarri.
+
 ---
 
 ## Fluxu osoa
@@ -32,7 +36,7 @@ Adibide honek **Administrazioa → DENA** fluxua erakusten du (Metadata-Sync bid
 
 ```bash
 # Konfigurazio-aldagaiak
-TOKEN_URL="https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token"
+TOKEN_URL="${BASE_URL}/admin-client/idb/api/interop/idb/auth/openid-connect/token"
 CLIENT_ID="zure-client-id"
 CLIENT_SECRET="zure-client-secret"
 
@@ -69,9 +73,7 @@ echo "Tokena lortua: ${TOKEN:0:20}..."
 Lortutako tokenarekin, jakinarazi DENA-ri pertsona baten datu berriak daudela:
 
 ```bash
-DENA_URL="https://api-batera.pre.dena.eus"
-
-curl -s -X POST "${DENA_URL}/sync/api/admin/interop/sync/metadata" \
+curl -s -X POST "${BASE_URL}/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
@@ -238,10 +240,9 @@ Bash script batek end-to-end fluxu osoa exekutatzen du:
 set -e
 
 # === KONFIGURAZIOA ===
-TOKEN_URL="https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token"
+TOKEN_URL="${BASE_URL}/admin-client/idb/api/interop/idb/auth/openid-connect/token"
 CLIENT_ID="${DENA_CLIENT_ID:?Konfiguratu DENA_CLIENT_ID}"
 CLIENT_SECRET="${DENA_CLIENT_SECRET:?Konfiguratu DENA_CLIENT_SECRET}"
-DENA_URL="https://api-batera.pre.dena.eus"
 ADMIN_ID="ZURE-ADMIN-ID"
 
 echo "=== 1. Tokena lortzen ==="
@@ -263,7 +264,7 @@ echo "OK — Tokena baliozkoa ${EXPIRES}s-z"
 
 echo ""
 echo "=== 2. SRMD bidaltzen ==="
-SRMD_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "${DENA_URL}/sync/api/admin/interop/sync/metadata" \
+SRMD_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "${BASE_URL}/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d "[{

@@ -20,6 +20,10 @@ sequenceDiagram
     DENA-->>Admin: 200 OK
 ```
 
+!!! note
+
+    La URL completa es `BASE_URL` + la ruta. Sustituye `BASE_URL` por la URL de tu entorno y red (ver [Entornos y URLs](../../guia-inicio/entornos.md)). En PRO solo está disponible por Euskalsarea.
+
 ---
 
 ## 1. Obtener el token OAuth2
@@ -27,7 +31,7 @@ sequenceDiagram
 Tu sistema obtiene un token JWT de DENA usando el flujo OAuth2 `client_credentials`.
 
 !!! info "Único punto de login (desde la versión 0.5.41)"
-    Todas las administraciones obtienen el token en este endpoint, en cualquier entorno (solo cambia el host). Usa este endpoint en lugar de llamar directamente a Keycloak (`/auth/realms/DenaAuthAdmins/protocol/openid-connect/token`). El token que devuelve es válido para el resto de llamadas a DENA.
+    Todas las administraciones obtienen el token en este endpoint, en cualquier entorno (solo cambia la URL base). Usa este endpoint en lugar de llamar directamente a Keycloak (`/auth/realms/DenaAuthAdmins/protocol/openid-connect/token`). El token que devuelve es válido para el resto de llamadas a DENA.
 
 ### Endpoint
 
@@ -48,7 +52,7 @@ Content-Type: application/x-www-form-urlencoded
 
 ```bash
 curl -X POST \
-  https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token \
+  "${BASE_URL}/admin-client/idb/api/interop/idb/auth/openid-connect/token" \
   -H "Accept: application/json" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   --data-urlencode "grant_type=client_credentials" \
@@ -197,12 +201,12 @@ def compute_dena_data_digest(timestamp: str, correlation_id: str, body: str) -> 
 
 ## 3. Ejemplo completo de llamada
 
-Peticion completa a DENA con todas las cabeceras:
+Peticion completa a DENA con todas las cabeceras (sustituye `BASE_URL` por la URL de tu entorno):
 
 ```bash
 # 0. Obtener el token (ver apartado 1)
 TOKEN=$(curl -s -X POST \
-  "https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token" \
+  "${BASE_URL}/admin-client/idb/api/interop/idb/auth/openid-connect/token" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   --data-urlencode "grant_type=client_credentials" \
   --data-urlencode "client_id=<tu-client-id>" \
@@ -216,7 +220,7 @@ BODY='[{"admin":{"id":"MI-ADMIN"},"aboutPerson":{"id":"12345678A"},"someDataWasU
 DATA_DIGEST="SHA-256=:$(printf '%s' "${TIMESTAMP}${CORRELATION_ID}${BODY}" | openssl dgst -sha256 -binary | openssl base64 -A):"
 
 # 2. Enviar con todas las cabeceras
-curl -X POST "https://api-batera.pre.dena.eus/sync/api/admin/interop/sync/metadata" \
+curl -X POST "${BASE_URL}/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \

@@ -20,6 +20,10 @@ sequenceDiagram
     DENA-->>Admin: 200 OK
 ```
 
+!!! note
+
+    URL osoa `BASE_URL` + bidea da. Ordezkatu `BASE_URL` zure ingurunearen eta sarearen URLarekin (ikus [Inguruneak eta URLak](../../guia-inicio/entornos.md)). PRO-n Euskalsarea bidez bakarrik dago eskuragarri.
+
 ---
 
 ## 1. OAuth2 tokena lortu
@@ -27,7 +31,7 @@ sequenceDiagram
 Zure sistemak JWT token bat lortzen du DENA-tik, OAuth2 `client_credentials` fluxua erabiliz.
 
 !!! info "Login-puntu bakarra (0.5.41 bertsiotik aurrera)"
-    Administrazio guztiek tokena endpoint honetan lortzen dute, edozein ingurunetan (host-a bakarrik aldatzen da). Erabili endpoint hau Keycloak zuzenean deitu beharrean (`/auth/realms/DenaAuthAdmins/protocol/openid-connect/token`). Itzultzen duen tokena baliozkoa da DENA-ri egindako gainerako deietarako.
+    Administrazio guztiek tokena endpoint honetan lortzen dute, edozein ingurunetan (oinarri-URLa bakarrik aldatzen da). Erabili endpoint hau Keycloak zuzenean deitu beharrean (`/auth/realms/DenaAuthAdmins/protocol/openid-connect/token`). Itzultzen duen tokena baliozkoa da DENA-ri egindako gainerako deietarako.
 
 ### Endpoint-a
 
@@ -48,7 +52,7 @@ Content-Type: application/x-www-form-urlencoded
 
 ```bash
 curl -X POST \
-  https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token \
+  "${BASE_URL}/admin-client/idb/api/interop/idb/auth/openid-connect/token" \
   -H "Accept: application/json" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   --data-urlencode "grant_type=client_credentials" \
@@ -196,12 +200,12 @@ def compute_dena_data_digest(timestamp: str, correlation_id: str, body: str) -> 
 
 ## 3. Dei osoaren adibidea
 
-Eskaera osoa DENA-ri goiburu guztiekin:
+Eskaera osoa DENA-ri goiburu guztiekin (ordezkatu `BASE_URL` zure ingurunearen URLarekin):
 
 ```bash
 # 0. Tokena lortu (ikus 1. atala)
 TOKEN=$(curl -s -X POST \
-  "https://api-batera.pre.dena.eus/admin-client/idb/api/interop/idb/auth/openid-connect/token" \
+  "${BASE_URL}/admin-client/idb/api/interop/idb/auth/openid-connect/token" \
   -H "Content-Type: application/x-www-form-urlencoded" \
   --data-urlencode "grant_type=client_credentials" \
   --data-urlencode "client_id=<zure-client-id>" \
@@ -215,7 +219,7 @@ BODY='[{"admin":{"id":"MI-ADMIN"},"aboutPerson":{"id":"12345678A"},"someDataWasU
 DATA_DIGEST="SHA-256=:$(printf '%s' "${TIMESTAMP}${CORRELATION_ID}${BODY}" | openssl dgst -sha256 -binary | openssl base64 -A):"
 
 # 2. Goiburu guztiekin bidali
-curl -X POST "https://api-batera.pre.dena.eus/sync/api/admin/interop/sync/metadata" \
+curl -X POST "${BASE_URL}/sync/api/admin/interop/sync/metadata" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \

@@ -53,6 +53,156 @@ Administrazioak DENA konektoretik bi objektuko mezu bat jasotzen du: `context` (
 
 **`payload`-eko eremuak**
 
+`payload`-ak `DN00DataRetrieveRequest` klasea du oinarri.
+
+??? note "DN00DataRetrieveRequest.java"
+
+    ```java
+    package dena.api.interop.syncandretrieve.model.retrieve;
+
+    import dena.api.common.model.client.DN00ResultPage;
+    import dena.api.common.model.oids.interopconfig.DN00InteropConfigIDs.DN00DataOriginInstanceID;
+    import dena.api.common.model.oids.interopconfig.DN00InteropConfigIDs.DN00DataTypeID;
+    import dena.api.common.model.oids.interopconfig.DN00InteropConfigOIDs.DN00DataTypeOID;
+    import dena.api.common.model.oids.orgconfig.DN00OrgConfigIDs.DN00OrgAdminID;
+    import dena.api.common.model.oids.orgconfig.DN00OrgConfigOIDs.DN00OrgAdminOID;
+    import dena.api.common.model.oids.person.DN00PersonID;
+    import dena.api.common.model.oids.person.DN00PersonOIDs.DN00PersonOID;
+    import dena.api.common.model.oids.security.DN00SecurityOIDs.DN00ClientInstallmentOID;
+    import dena.api.common.model.refs.interopconfig.DN00DataTypeRef;
+    import dena.api.common.model.refs.orgconfig.DN00OrgAdminRef;
+    import dena.api.common.model.refs.person.DN00PersonRef;
+    import dena.api.interop.syncandretrieve.model.base.DN00IsInteropSyncAndRetrieveModelObject;
+    import lombok.Getter;
+    import r01f.objectstreamer.annotations.MarshallField;
+    import r01f.objectstreamer.annotations.MarshallType;
+    import r01f.validation.ObjectValidationResult;
+    import r01f.validation.SelfValidates;
+
+    /**
+     * Request to retrieve data for a given person and data type
+     *
+     * <p>Sample usage:</p>
+     * <pre>{@code
+     *     DN00DataRetrieveRequest request = DN00DataRetrieveRequestBuilder.retrieveDataType(dataTypeRef)
+     *                                                                     .atDataOriginInstallment(dataOriginInstallmentOid)
+     *                                                                        .fromAdmin(adminRef)
+     *                                                                        .forPerson(personRef)
+     *                                                                        .usingClientInstallment(clientInstallmentOid)
+     *                                                                        .build();
+     *
+     *     // Optional paging variant
+     *     DN00DataRetrieveRequest pagedRequest = DN00DataRetrieveRequestBuilder.retrieveDataType(dataTypeRef)
+     *                                                                             .atDataOriginInstallment(dataOriginInstallmentOid)
+     *                                                                             .fromAdmin(adminRef)
+     *                                                                             .forPerson(personRef)
+     *                                                                             .usingClientInstallment(clientInstallmentOid)
+     *                                                                             .withPage(page)
+     *                                                                             .build();
+     * }
+     * </pre>
+     */
+    @MarshallType(as="dataRetrieveRequest")
+    public record DN00DataRetrieveRequest(// --- The data to be retrieved
+                                          @MarshallField(as="dataType")
+                                          @Getter DN00DataTypeRef dataType,
+
+                                          // --- The [data origin] instance
+                                          @Getter DN00DataOriginInstanceID dataOriginInstanceId,
+
+                                          @MarshallField(as="admin")
+                                          @Getter DN00OrgAdminRef admin,
+
+                                          @MarshallField(as="person")
+                                          @Getter DN00PersonRef person,
+
+                                          // --- The [client installment] from which the request is issued
+                                          @MarshallField(as="clientInstallment")
+                                          @Getter DN00ClientInstallmentOID clientInstallmentOid,
+
+                                          // --- paging (when needed)
+                                          @MarshallField(as="page")
+                                          @Getter DN00ResultPage page,
+
+                                          // --- Flag to indicate to the administration if this is a cold start request
+                                          @MarshallField(as="coldStart")
+                                          @Getter Boolean coldStart)
+       implements DN00IsInteropSyncAndRetrieveModelObject,
+                     SelfValidates<DN00DataRetrieveRequest> {
+    /////////////////////////////////////////////////////////////////////////////////////////
+    //    CONSTRUCTOR
+    /////////////////////////////////////////////////////////////////////////////////////////
+        public DN00DataRetrieveRequest(final DN00DataTypeRef dataType,final DN00DataOriginInstanceID dataOriginInstanceId,final DN00OrgAdminRef admin,final DN00PersonRef person,
+                                       final DN00ClientInstallmentOID clientInstallmentOid) {
+            this(dataType,dataOriginInstanceId,admin,person,
+                 clientInstallmentOid,
+                 null, null);    // first row num and number of rows not set
+        }
+        public DN00DataRetrieveRequest(final DN00DataTypeOID dataTypeOid,final DN00DataOriginInstanceID dataOriginInstanceId,final DN00OrgAdminOID adminOid,final DN00PersonOID personOid,
+                                       final DN00ClientInstallmentOID clientInstallmentOid) {
+            this(new DN00DataTypeRef(dataTypeOid),dataOriginInstanceId,new DN00OrgAdminRef(adminOid),new DN00PersonRef(personOid),
+                 clientInstallmentOid);
+        }
+        public DN00DataRetrieveRequest(final DN00DataTypeID dataTypeId,final DN00DataOriginInstanceID dataOriginInstanceId,final DN00OrgAdminID adminId,final DN00PersonID personId,
+                                        final DN00ClientInstallmentOID clientInstallmentOid) {
+            this(new DN00DataTypeRef(dataTypeId),dataOriginInstanceId,new DN00OrgAdminRef(adminId),new DN00PersonRef(personId),
+                 clientInstallmentOid);
+        }
+        public DN00DataRetrieveRequest(final DN00DataRetrieveRequest dataRetrieveRequest, final boolean coldStart) {
+            this(dataRetrieveRequest.getDataType(),
+                 dataRetrieveRequest.getDataOriginInstanceId(),
+                 dataRetrieveRequest.getAdmin(),
+                 dataRetrieveRequest.getPerson(),
+                 dataRetrieveRequest.getClientInstallmentOid(),
+                 dataRetrieveRequest.getPage(),
+                 coldStart);
+        }
+    /////////////////////////////////////////////////////////////////////////////////////////
+    //    GETTERS
+    /////////////////////////////////////////////////////////////////////////////////////////
+    // --- Person
+        public DN00PersonOID getPersonOid() {
+            return this.person != null ? this.person.getOid() : null;
+        }
+        public DN00PersonID getPersonId() {
+            return this.person != null ? this.person.getId() : null;
+        }
+    // --- Data Type
+        public DN00DataTypeOID getDataTypeOid() {
+            return this.dataType != null ? this.dataType.getOid() : null;
+        }
+        public DN00DataTypeID getDataTypeId() {
+            return this.dataType != null ? this.dataType.getId() : null;
+        }
+    // --- Admin
+        public DN00OrgAdminOID getAdminOid() {
+            return this.admin != null ? this.admin.getOid() : null;
+        }
+        public DN00OrgAdminID getAdminId() {
+            return this.admin != null ? this.admin.getId() : null;
+        }
+    // --- paging
+        public int getRequestedFirstItemPosition() {
+            return this.page != null ? this.page.getFirstItemPosition() : 0;
+        }
+        public int getRequestedNumberOfItems() {
+            return this.page != null ? this.page.getNumberOfItemsToBeReturned() : 0;
+        }
+    /////////////////////////////////////////////////////////////////////////////////////////
+    //    VALIDATION
+    /////////////////////////////////////////////////////////////////////////////////////////
+        @Override
+        public ObjectValidationResult<DN00DataRetrieveRequest> validate() {
+            return DN00DataRetrieveObjectsValidators.createDataRetrieveRequestValidator()
+                                                    .validate(this);
+        }
+        public boolean isValid() {
+            return this.validate()
+                       .isValid();
+        }
+    }
+    ```
+
 | Eremua | Nahitaezkoa | Deskribapena |
 |-------|:-----------:|-------------|
 | `payload.dataType.id` | ✅ | Eskatutako datu-mota (`context.dataType.id`-ren berbera) |
@@ -61,7 +211,7 @@ Administrazioak DENA konektoretik bi objektuko mezu bat jasotzen du: `context` (
 | `payload.clientInstallment` | ✅ | Eskaera sortzen duen bezero-instalazioaren identifikatzailea |
 | `payload.dataOriginInstanceId` | ❌ | Datu-iturburuaren instantziaren identifikatzailea |
 | `payload.page` | ❌ | Orrikatzea: `firstItemPosition` lehen elementuaren posizioa da eta `numberOfItemsToBeReturned` zenbat elementu eskatzen diren. Erantzunak guztizkoa `itemsPagingContext`-en itzultzen du |
-| `payload.coldStart` | ❌ | `true`, pertsonarentzat datu-mota honen lehen berreskuratzean, inskripzioaren ondoren ([hasiera hotza](../../arquitectura/configuracion.md)). Ez badator edo `null` bada, ohiko eskaera da. 0.5.41 bertsiotik aurrera |
+| `payload.coldStart` | ❌ | `true`, datu-mota horren berreskuratzea administrazioak bidalitako SRMD batek ez, coldstart SRMD erregistro batek eragiten duenean ([hasiera hotza](../../arquitectura/configuracion.md)). Ez badator edo `null` bada, ohiko eskaera da. 0.5.41 bertsiotik aurrera |
 
 !!! info "Eremuen izenak"
 

@@ -3,11 +3,15 @@
 ## Endpoint
 
 ```
-POST https://api-batera.pre.dena.eus/sync/api/admin/interop/sync/metadata
+POST ${BASE_URL}/sync/api/admin/interop/sync/metadata
 Content-Type: application/json
 Accept: application/json
 Authorization: Bearer <token> (OAuth konfiguratuta badago)
 ```
+
+!!! note
+
+    `BASE_URL` DENAren oinarri-URLa da. Ordezkatu `BASE_URL` zure ingurunearen eta sarearen URLarekin (ikus [Inguruneak eta URLak](../../guia-inicio/entornos.md)). PRO-n Euskalsarea bidez bakarrik dago eskuragarri.
 
 ---
 
