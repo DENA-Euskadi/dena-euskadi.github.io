@@ -211,7 +211,7 @@ El `payload` corresponde a la clase `DN00DataRetrieveRequest`.
 | `payload.clientInstallment` | ✅ | Identificador de la instalación cliente que origina la petición |
 | `payload.dataOriginInstanceId` | ❌ | Identificador de la instancia del origen de datos |
 | `payload.page` | ❌ | Paginación: `firstItemPosition` es la posición del primer elemento y `numberOfItemsToBeReturned` cuántos se piden. La respuesta devuelve el total en `itemsPagingContext` |
-| `payload.coldStart` | ❌ | `true` cuando la recuperación de ese tipo de dato se hace por un registro SRMD de coldstart y no por un SRMD enviado por la administración ([arranque en frío](../../arquitectura/configuracion.md)). Si no viene o es `null`, es una petición normal. Desde la versión 0.5.41 |
+| `payload.coldStart` | ❌ | `true` cuando la recuperación de ese tipo de dato se hace por un registro SRMD de coldstart y no por un SRMD enviado por la administración ([arranque en frío](../../arquitectura/configuracion.md)). Si no viene o es `null`, es una petición normal. Ver [persona no registrada](#response-sin-datos-http-200). Desde la versión 0.5.41 |
 
 !!! info "Nombres de los campos"
 
@@ -293,7 +293,16 @@ El `payload` corresponde a la clase `DN00DataRetrieveRequest`.
 }
 ```
 
+!!! note "Si la persona no está en tu sistema, responde lo mismo"
+
+    `200` con `dataItems: []`. No respondas `404`: DENA lo trata como error y la app/web recibirá un fallo.
+
+    - Con `coldStart: true` es normal: la persona acaba de darse de alta y puede que aún no te haya llegado por [Person-Sync Push](../person-sync/push.md).
+    - Sin `coldStart`, la petición viene de un SRMD que enviaste tú, así que la persona de DENA debería estar ya almacenada en tu sistema. Registra el `oid` de la persona y revisa en tus logs la sincronización de personas.
+
 ## Response de error (HTTP 4xx/5xx)
+
+Solo si tu sistema no puede atender la petición (por ejemplo, la base de datos no está disponible):
 
 ```json
 {
@@ -303,24 +312,25 @@ El `payload` corresponde a la clase `DN00DataRetrieveRequest`.
       "correlationId": "550e8400-e29b-41d4-a716-446655440000"
     }
   },
-  "code": "CLIENT_ERR",
-  "errorId": "PERSON_NOT_FOUND",
-  "details": { "details": "Persona no encontrada en el sistema" }
+  "code": "SERVER_ERR",
+  "errorId": "DATABASE_UNAVAILABLE",
+  "details": { "details": "No se ha podido acceder a la base de datos" }
 }
 ```
 
-!!! note "DENA decide por el código HTTP"
+!!! warning "DENA solo mira el código HTTP"
 
-    DENA trata como error cualquier respuesta con un código HTTP distinto de `200` y no lee su cuerpo. Los campos `errorId` y `details` del ejemplo anterior no se procesan.
+    `200` es correcto; cualquier otro código (incluidos otros `2xx`) es un error. DENA no lee el cuerpo de los errores ni el campo `code`: un `200` con `code: "CLIENT_ERR"` se toma como correcto.
 
 ## Códigos de estado (`code`)
 
-| Código | Descripción |
-|--------|-------------|
-| `OK` | Mensaje procesado correctamente |
-| `CLIENT_ERR` | Error del cliente (petición malformada, persona no encontrada) |
-| `SERVER_ERR` | Error del servidor (error interno) |
-| `QUEUED` | Mensaje encolado para procesamiento asíncrono |
+`code` es informativo. Rellénalo según el código HTTP que devuelves:
+
+| Código | HTTP | Cuándo |
+|--------|:----:|--------|
+| `OK` | `200` | Petición atendida, con o sin datos |
+| `CLIENT_ERR` | `4xx` | Petición que tu sistema no puede procesar (por ejemplo, malformada) |
+| `SERVER_ERR` | `5xx` | Error interno de tu sistema |
 
 ---
 
@@ -484,7 +494,7 @@ Si no hay configuración de seguridad, no se envía ninguna cabecera de autentic
 | `400` | Petición malformada o parámetros inválidos |
 | `401` | No autorizado (token inválido o expirado) |
 | `403` | Prohibido (sin permisos) |
-| `404` | Persona no encontrada. DENA lo trata como error, no como ausencia de datos |
+| `404` | No usar. Sin datos o persona no registrada: `200` con `dataItems: []` |
 | `500` | Error interno |
 | `503` | Servicio no disponible |
 
@@ -499,9 +509,9 @@ Si no hay configuración de seguridad, no se envía ninguna cabecera de autentic
 5. Incluir textos multiidioma (castellano y euskera como mínimo)
 6. Incluir URLs de acceso a la sede electrónica cuando sea posible
 7. Respetar los códigos HTTP estándar
-8. Devolver HTTP 200 con `dataItems: []` cuando no hay datos (no usar 404)
-9. Responder en menos de 10 segundos. DENA espera 10 segundos por intento y 30 en total, y puede reintentar la petición (hasta 3 intentos), así que la misma petición puede llegar más de una vez
-10. Usar `code: "OK"` en respuestas exitosas y `code: "CLIENT_ERR"` o `code: "SERVER_ERR"` en errores
+8. Devolver `200` con `dataItems: []` si no hay datos o la persona no está en tu sistema (nunca `404`)
+9. Responder en menos de 10 segundos. DENA espera 10 segundos por intento y 30 en total. Si no respondes a tiempo o devuelves `500`, `502`, `503` o `504` (también `408`, `425` y `429`), DENA reintenta (hasta 3 intentos en total), así que la misma petición puede llegar más de una vez. El resto de errores no se reintentan
+10. Usar `code: "OK"` con `200`, `CLIENT_ERR` con `4xx` y `SERVER_ERR` con `5xx`
 
 ---
 

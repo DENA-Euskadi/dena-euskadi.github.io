@@ -211,7 +211,7 @@ The `payload` corresponds to the `DN00DataRetrieveRequest` class.
 | `payload.clientInstallment` | ✅ | Identifier of the client installation that originates the request |
 | `payload.dataOriginInstanceId` | ❌ | Identifier of the data origin instance |
 | `payload.page` | ❌ | Pagination: `firstItemPosition` is the position of the first item and `numberOfItemsToBeReturned` is how many are requested. The response returns the total in `itemsPagingContext` |
-| `payload.coldStart` | ❌ | `true` when the retrieval of that data type is triggered by a coldstart SRMD record and not by an SRMD sent by the administration ([cold start](../../arquitectura/configuracion.md)). If absent or `null`, it is a normal request. Since version 0.5.41 |
+| `payload.coldStart` | ❌ | `true` when the retrieval of that data type is triggered by a coldstart SRMD record and not by an SRMD sent by the administration ([cold start](../../arquitectura/configuracion.md)). If absent or `null`, it is a normal request. See [person not registered](#response-with-no-data-http-200). Since version 0.5.41 |
 
 !!! info "Field names"
 
@@ -293,7 +293,16 @@ The `payload` corresponds to the `DN00DataRetrieveRequest` class.
 }
 ```
 
+!!! note "If the person is not in your system, respond the same way"
+
+    `200` with `dataItems: []`. Do not respond `404`: DENA treats it as an error and the app/web will receive a failure.
+
+    - With `coldStart: true` this is expected: the person has just enrolled and may not have reached you yet through [Person-Sync Push](../person-sync/push.md).
+    - Without `coldStart`, the request comes from an SRMD you sent, so the DENA person should already be stored in your system. Log the person's `oid` and check the person synchronization in your logs.
+
 ## Error response (HTTP 4xx/5xx)
+
+Only when your system cannot handle the request (for example, the database is not available):
 
 ```json
 {
@@ -303,24 +312,25 @@ The `payload` corresponds to the `DN00DataRetrieveRequest` class.
       "correlationId": "550e8400-e29b-41d4-a716-446655440000"
     }
   },
-  "code": "CLIENT_ERR",
-  "errorId": "PERSON_NOT_FOUND",
-  "details": { "details": "Persona no encontrada en el sistema" }
+  "code": "SERVER_ERR",
+  "errorId": "DATABASE_UNAVAILABLE",
+  "details": { "details": "Could not access the database" }
 }
 ```
 
-!!! note "DENA decides by HTTP code"
+!!! warning "DENA only looks at the HTTP code"
 
-    DENA treats any response with an HTTP code other than `200` as an error and does not read its body. The `errorId` and `details` fields in the example above are not processed.
+    `200` is success; any other code (including other `2xx`) is an error. DENA does not read the body of errors or the `code` field: a `200` with `code: "CLIENT_ERR"` is taken as success.
 
 ## Status codes (`code`)
 
-| Code | Description |
-|--------|-------------|
-| `OK` | Message processed successfully |
-| `CLIENT_ERR` | Client error (malformed request, person not found) |
-| `SERVER_ERR` | Server error (internal error) |
-| `QUEUED` | Message queued for asynchronous processing |
+`code` is informative. Fill it in according to the HTTP code you return:
+
+| Code | HTTP | When |
+|--------|:----:|--------|
+| `OK` | `200` | Request handled, with or without data |
+| `CLIENT_ERR` | `4xx` | Request your system cannot process (for example, malformed) |
+| `SERVER_ERR` | `5xx` | Internal error in your system |
 
 ---
 
@@ -484,7 +494,7 @@ If there is no security configuration, no authentication header is sent.
 | `400` | Malformed request or invalid parameters |
 | `401` | Unauthorized (invalid or expired token) |
 | `403` | Forbidden (no permissions) |
-| `404` | Person not found. DENA treats it as an error, not as absence of data |
+| `404` | Do not use. No data or person not registered: `200` with `dataItems: []` |
 | `500` | Internal error |
 | `503` | Service unavailable |
 
@@ -499,9 +509,9 @@ If there is no security configuration, no authentication header is sent.
 5. Include multilingual texts (Spanish and Basque as a minimum)
 6. Include URLs to the electronic office when possible
 7. Respect standard HTTP codes
-8. Return HTTP 200 with `dataItems: []` when there is no data (do not use 404)
-9. Respond in less than 10 seconds. DENA waits 10 seconds per attempt and 30 in total, and may retry the request (up to 3 attempts), so the same request may arrive more than once
-10. Use `code: "OK"` in successful responses and `code: "CLIENT_ERR"` or `code: "SERVER_ERR"` in errors
+8. Return `200` with `dataItems: []` if there is no data or the person is not in your system (never `404`)
+9. Respond in less than 10 seconds. DENA waits 10 seconds per attempt and 30 in total. If you do not respond in time or return `500`, `502`, `503` or `504` (also `408`, `425` and `429`), DENA retries (up to 3 attempts in total), so the same request may arrive more than once. Other errors are not retried
+10. Use `code: "OK"` with `200`, `CLIENT_ERR` with `4xx` and `SERVER_ERR` with `5xx`
 
 ---
 

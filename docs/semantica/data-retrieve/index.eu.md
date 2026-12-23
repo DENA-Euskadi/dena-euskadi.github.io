@@ -416,6 +416,7 @@ flowchart LR
             "oid": "7e0e84e5-4e4e-7e4e-be4e-4e4e4e4e4006"
         }
     },
+    "code": "OK",
     "payload": {
         "dataItems": [
             {
@@ -514,34 +515,37 @@ flowchart LR
 |-------|-------------|
 | `context` | Jasotako testuinguruaren oihartzuna (mezu motak erantzuna adierazten du) |
 | `payload.dataItems` | Datu-objektuen array-a; bakoitza `"data"` eremu batean bilduta |
-| `code` | Erantzunaren egoera (`DN00InteropResponseStatus`) |
-| `errorId` | Errore-kode espezifikoa (aukerakoa, erroreetan soilik) |
+| `code` | Erantzunaren egoera (`DN00InteropResponseStatus`). Informatiboa, ikusi [Egoera-kodeak](#egoera-kodeak-code) |
+| `errorId` | Errore-kodea (aukerakoa, erroreetan soilik) |
 | `details` | Errorearen mezu deskribatzailea (aukerakoa) |
 
 > **Garrantzitsua:** `dataItems`-eko elementu bakoitzak datu-objektua `"data"` eremu batean bilduta du. `data.type` eremuak objektu motaren izena ematen du (adib. `scheduleItem`). Egitura osoa ikusteko, kontsultatu datu-mota bakoitzaren dokumentazioa.
 
 ### Egoera-kodeak (`code`)
 
-| Kodea | Deskribapena |
-|--------|-------------|
-| `OK` | Mezua behar bezala prozesatuta |
-| `CLIENT_ERR` | Bezeroaren errorea (gaizki eratutako eskaera, datu baliogabeak) |
-| `SERVER_ERR` | Zerbitzariaren errorea (barne-errorea) |
-| `QUEUED` | Mezua ilaran prozesamendu asinkronorako |
+`code` informatiboa da. Bete ezazu itzultzen duzun HTTP kodearen arabera:
+
+| Kodea | HTTP | Noiz |
+|--------|:----:|--------|
+| `OK` | `200` | Eskaera erantzunda, datuekin edo daturik gabe |
+| `CLIENT_ERR` | `4xx` | Zure sistemak prozesatu ezin duen eskaera (adibidez, gaizki osatua) |
+| `SERVER_ERR` | `5xx` | Zure sistemaren barne-errorea |
 
 ### HTTP kodeak
 
 | Kodea | Esanahia |
 |--------|-------------|
 | `200` | Datuak behar bezala itzulita (zerrenda hutsa izan daiteke) |
-| `400` | Gaizki eratutako eskaera |
-| `401` | Baimenik gabe |
+| `400` | Eskaera gaizki osatua edo parametro baliogabeak |
+| `401` | Baimenik gabe (token baliogabea edo iraungitua) |
 | `403` | Debekatua (baimenik gabe) |
-| `404` | Pertsona ez da aurkitu. DENAk errore gisa tratatzen du, ez datu-gabezia gisa |
+| `404` | Ez erabili. Daturik ez badago edo pertsona erregistratuta ez badago: `200` `dataItems: []`-rekin |
 | `500` | Barne-errorea |
 | `503` | Zerbitzua ez dago erabilgarri |
 
-DENAk errore gisa tratatzen du `200` ez den HTTP kodea duen edozein erantzun, eta ez du haren gorputza irakurtzen. Daturik ez dagoenean, erantzun `200` kodearekin eta `dataItems` hutsarekin.
+!!! warning "DENAk HTTP kodea bakarrik begiratzen du"
+
+    `200` zuzena da; beste edozein kode (beste `2xx` batzuk barne) errorea da. DENAk ez ditu erroreen gorputza eta `code` eremua irakurtzen. Daturik ez badago edo pertsona zure sisteman ez badago, erantzun `200` `dataItems: []`-rekin ([xehetasunak](./endpoint-data-retrieve.md#daturik-gabeko-erantzuna-http-200)).
 
 ---
 

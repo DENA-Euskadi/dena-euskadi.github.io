@@ -416,6 +416,7 @@ flowchart LR
             "oid": "7e0e84e5-4e4e-7e4e-be4e-4e4e4e4e4006"
         }
     },
+    "code": "OK",
     "payload": {
         "dataItems": [
             {
@@ -514,34 +515,37 @@ flowchart LR
 |-------|-------------|
 | `context` | Eco del contexto recibido (el tipo de mensaje indica la respuesta) |
 | `payload.dataItems` | Array de objetos de datos; cada uno envuelto en un campo `"data"` |
-| `code` | Estado de la respuesta (`DN00InteropResponseStatus`) |
-| `errorId` | Código de error específico (opcional, solo en errores) |
+| `code` | Estado de la respuesta (`DN00InteropResponseStatus`). Informativo, ver [Códigos de estado](#codigos-de-estado-code) |
+| `errorId` | Código de error (opcional, solo en errores) |
 | `details` | Mensaje descriptivo del error (opcional) |
 
 > **Importante:** Cada elemento de `dataItems` contiene el objeto de dato envuelto en un campo `"data"`. El campo `data.type` identifica el tipo concreto de objeto (p.ej. `scheduleItem`). Ver la documentación de cada tipo de dato para la estructura completa.
 
 ### Códigos de estado (`code`)
 
-| Código | Descripción |
-|--------|-------------|
-| `OK` | Mensaje procesado correctamente |
-| `CLIENT_ERR` | Error del cliente (petición malformada, datos inválidos) |
-| `SERVER_ERR` | Error del servidor (error interno) |
-| `QUEUED` | Mensaje encolado para procesamiento asíncrono |
+`code` es informativo. Rellénalo según el código HTTP que devuelves:
+
+| Código | HTTP | Cuándo |
+|--------|:----:|--------|
+| `OK` | `200` | Petición atendida, con o sin datos |
+| `CLIENT_ERR` | `4xx` | Petición que tu sistema no puede procesar (por ejemplo, malformada) |
+| `SERVER_ERR` | `5xx` | Error interno de tu sistema |
 
 ### Códigos HTTP
 
 | Código | Significado |
 |--------|-------------|
 | `200` | Datos devueltos correctamente (puede ser lista vacía) |
-| `400` | Petición malformada |
-| `401` | No autorizado |
+| `400` | Petición malformada o parámetros inválidos |
+| `401` | No autorizado (token inválido o expirado) |
 | `403` | Prohibido (sin permisos) |
-| `404` | Persona no encontrada. DENA lo trata como error, no como ausencia de datos |
+| `404` | No usar. Sin datos o persona no registrada: `200` con `dataItems: []` |
 | `500` | Error interno |
 | `503` | Servicio no disponible |
 
-DENA trata como error cualquier respuesta con un código HTTP distinto de `200` y no lee su cuerpo. Cuando no hay datos, responde `200` con `dataItems` vacío.
+!!! warning "DENA solo mira el código HTTP"
+
+    `200` es correcto; cualquier otro código (incluidos otros `2xx`) es un error. DENA no lee el cuerpo de los errores ni el campo `code`. Si no hay datos o la persona no está en tu sistema, responde `200` con `dataItems: []` ([detalle](./endpoint-data-retrieve.md#response-sin-datos-http-200)).
 
 ---
 

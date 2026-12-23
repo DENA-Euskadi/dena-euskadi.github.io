@@ -211,7 +211,7 @@ Administrazioak DENA konektoretik bi objektuko mezu bat jasotzen du: `context` (
 | `payload.clientInstallment` | ✅ | Eskaera sortzen duen bezero-instalazioaren identifikatzailea |
 | `payload.dataOriginInstanceId` | ❌ | Datu-iturburuaren instantziaren identifikatzailea |
 | `payload.page` | ❌ | Orrikatzea: `firstItemPosition` lehen elementuaren posizioa da eta `numberOfItemsToBeReturned` zenbat elementu eskatzen diren. Erantzunak guztizkoa `itemsPagingContext`-en itzultzen du |
-| `payload.coldStart` | ❌ | `true`, datu-mota horren berreskuratzea administrazioak bidalitako SRMD batek ez, coldstart SRMD erregistro batek eragiten duenean ([hasiera hotza](../../arquitectura/configuracion.md)). Ez badator edo `null` bada, ohiko eskaera da. 0.5.41 bertsiotik aurrera |
+| `payload.coldStart` | ❌ | `true`, datu-mota horren berreskuratzea administrazioak bidalitako SRMD batek ez, coldstart SRMD erregistro batek eragiten duenean ([hasiera hotza](../../arquitectura/configuracion.md)). Ez badator edo `null` bada, ohiko eskaera da. Ikusi [erregistratu gabeko pertsona](#daturik-gabeko-erantzuna-http-200). 0.5.41 bertsiotik aurrera |
 
 !!! info "Eremuen izenak"
 
@@ -293,7 +293,16 @@ Administrazioak DENA konektoretik bi objektuko mezu bat jasotzen du: `context` (
 }
 ```
 
+!!! note "Pertsona zure sisteman ez badago, erantzun berdina eman"
+
+    `200` `dataItems: []`-rekin. Ez erantzun `404`: DENAk errore gisa hartzen du eta app/webak hutsegite bat jasoko du.
+
+    - `coldStart: true` denean normala da: pertsona DENAn alta eman berri da, eta baliteke oraindik [Person-Sync Push](../person-sync/push.md) bidez zuregana iritsi ez izana.
+    - `coldStart` gabe, eskaera zuk bidalitako SRMD batetik dator; beraz, DENAko pertsonak dagoeneko zure sisteman gordeta egon beharko luke. Erregistratu pertsonaren `oid`-a eta berrikusi zure log-etan pertsonen sinkronizazioa.
+
 ## Errore-erantzuna (HTTP 4xx/5xx)
+
+Zure sistemak eskaera ezin duenean erantzun bakarrik (adibidez, datu-basea erabilgarri ez dagoenean):
 
 ```json
 {
@@ -303,24 +312,25 @@ Administrazioak DENA konektoretik bi objektuko mezu bat jasotzen du: `context` (
       "correlationId": "550e8400-e29b-41d4-a716-446655440000"
     }
   },
-  "code": "CLIENT_ERR",
-  "errorId": "PERSON_NOT_FOUND",
-  "details": { "details": "Persona no encontrada en el sistema" }
+  "code": "SERVER_ERR",
+  "errorId": "DATABASE_UNAVAILABLE",
+  "details": { "details": "Ezin izan da datu-basera sartu" }
 }
 ```
 
-!!! note "DENAk HTTP kodearen arabera erabakitzen du"
+!!! warning "DENAk HTTP kodea bakarrik begiratzen du"
 
-    DENAk errore gisa tratatzen du `200` ez den HTTP kodea duen edozein erantzun, eta ez du bere gorputza irakurtzen. Aurreko adibideko `errorId` eta `details` eremuak ez dira prozesatzen.
+    `200` zuzena da; beste edozein kode (beste `2xx` batzuk barne) errorea da. DENAk ez ditu erroreen gorputza eta `code` eremua irakurtzen: `code: "CLIENT_ERR"` duen `200` bat zuzentzat hartzen da.
 
 ## Egoera-kodeak (`code`)
 
-| Kodea | Deskribapena |
-|--------|-------------|
-| `OK` | Mezua behar bezala prozesatua |
-| `CLIENT_ERR` | Bezeroaren errorea (eskaera gaizki osatua, pertsona ez da aurkitu) |
-| `SERVER_ERR` | Zerbitzariaren errorea (barne-errorea) |
-| `QUEUED` | Mezua ilaran prozesamendu asinkronorako |
+`code` informatiboa da. Bete ezazu itzultzen duzun HTTP kodearen arabera:
+
+| Kodea | HTTP | Noiz |
+|--------|:----:|--------|
+| `OK` | `200` | Eskaera erantzunda, datuekin edo daturik gabe |
+| `CLIENT_ERR` | `4xx` | Zure sistemak prozesatu ezin duen eskaera (adibidez, gaizki osatua) |
+| `SERVER_ERR` | `5xx` | Zure sistemaren barne-errorea |
 
 ---
 
@@ -484,7 +494,7 @@ Segurtasun-konfigurazioa ez badago, ez da autentifikazio-goiburuik bidaltzen.
 | `400` | Eskaera gaizki osatua edo parametro baliogabeak |
 | `401` | Baimenik gabe (token baliogabea edo iraungitua) |
 | `403` | Debekatua (baimenik gabe) |
-| `404` | Pertsona ez da aurkitu. DENAk errore gisa tratatzen du, ez datu-gabezia gisa |
+| `404` | Ez erabili. Daturik ez badago edo pertsona erregistratuta ez badago: `200` `dataItems: []`-rekin |
 | `500` | Barne-errorea |
 | `503` | Zerbitzua ez dago erabilgarri |
 
@@ -499,9 +509,9 @@ Segurtasun-konfigurazioa ez badago, ez da autentifikazio-goiburuik bidaltzen.
 5. Hizkuntza anitzeko testuak sartu (gaztelania eta euskara gutxienez)
 6. Egoitza elektronikorako URLak sartu ahal denean
 7. HTTP kode estandarrak errespetatu
-8. HTTP 200 itzuli `dataItems: []`-rekin daturik ez dagoenean (ez erabili 404)
-9. 10 segundo baino gutxiagoan erantzun. DENAk 10 segundo itxaroten du saiakera bakoitzeko eta 30 guztira, eta eskaera berriz saia dezake (3 saiakera arte), beraz eskaera bera behin baino gehiagotan iritsi daiteke
-10. `code: "OK"` erabili erantzun arrakastatsuetan eta `code: "CLIENT_ERR"` edo `code: "SERVER_ERR"` erroreetan
+8. `200` itzuli `dataItems: []`-rekin daturik ez badago edo pertsona zure sisteman ez badago (inoiz ez `404`)
+9. 10 segundo baino gutxiagoan erantzun. DENAk 10 segundo itxaroten du saiakera bakoitzeko eta 30 guztira. Garaiz erantzuten ez baduzu edo `500`, `502`, `503` edo `504` itzultzen baduzu (baita `408`, `425` eta `429` ere), DENAk berriz saiatzen da (guztira 3 saiakera arte); beraz, eskaera bera behin baino gehiagotan iritsi daiteke. Gainerako erroreak ez dira berriz saiatzen
+10. `code: "OK"` erabili `200`-rekin, `CLIENT_ERR` `4xx`-rekin eta `SERVER_ERR` `5xx`-rekin
 
 ---
 

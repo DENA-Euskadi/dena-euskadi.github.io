@@ -16,9 +16,9 @@ Data-Retrieve:
 - :material-refresh: `campos-comunes.md` — **`originAdmin`**: identifies the administration the data belongs to; one of `id`, `dir3Id` or `oid` is enough. DENA fills in `originAdmin` and `aboutPerson` when they are not provided
 - :material-plus: `endpoint-data-retrieve.md` — **`payload.coldStart`**: `true` when the retrieval of that data type is triggered by a coldstart SRMD record and not by an SRMD sent by the administration ([cold start](../arquitectura/configuracion.md))
 - :material-refresh: `endpoint-data-retrieve.md` and `index.md` — **Request**: documented all the fields sent by the connector, split into `context` and `payload` (`message.type`, `originAdmin` with value `dena_connector`, `clientInstallment`, `dataOriginInstanceId`, `page`). Documented the `DN00DataRetrieveRequest` class of the `payload`
-- :material-refresh: `endpoint-data-retrieve.md` — **Response**: `itemsPagingContext` (`totalItemsCount`, `startPosition`); DENA treats any HTTP code other than `200` as an error and does not read its body; `404` does not mean "no data" (use `200` with empty `dataItems`)
+- :material-refresh: `endpoint-data-retrieve.md` and `index.md` — **Response**: `itemsPagingContext` (`totalItemsCount`, `startPosition`); DENA treats any HTTP code other than `200` as an error and does not read its body; an unregistered person is also answered with `200` and `dataItems: []` (never `404`); note depending on `coldStart`; error example with `SERVER_ERR`; `code` is informative
 - :material-refresh: `endpoint-data-retrieve.md` — **Authentication**: mechanisms the connector uses to call the administration (OAuth2, Bearer, Basic, API key)
-- :material-refresh: `endpoint-data-retrieve.md` — **Timing**: respond in less than 10 s; DENA waits 10 s per attempt, 30 s in total, and retries up to 3 times
+- :material-refresh: `endpoint-data-retrieve.md` — **Timing**: respond in less than 10 s; DENA waits 10 s per attempt, 30 s in total, and retries up to 3 times on `500`, `502`, `503`, `504`, `408`, `425`, `429` and timeouts
 - :material-bug: Removed `originRef` from `service` and `procedure` in the examples (no longer part of the model)
 - :material-bug: `index.md`: `denaComponentId` `DENA_ADMIN` → `ADMIN`; HTTP codes table aligned with the endpoint page
 

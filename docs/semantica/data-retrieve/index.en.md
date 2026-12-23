@@ -416,6 +416,7 @@ flowchart LR
             "oid": "7e0e84e5-4e4e-7e4e-be4e-4e4e4e4e4006"
         }
     },
+    "code": "OK",
     "payload": {
         "dataItems": [
             {
@@ -514,34 +515,37 @@ flowchart LR
 |-------|-------------|
 | `context` | Echo of the received context (the message type indicates the response) |
 | `payload.dataItems` | Array of data objects; each wrapped in a `"data"` field |
-| `code` | Response status (`DN00InteropResponseStatus`) |
-| `errorId` | Specific error code (optional, only on errors) |
+| `code` | Response status (`DN00InteropResponseStatus`). Informative, see [Status codes](#status-codes-code) |
+| `errorId` | Error code (optional, only on errors) |
 | `details` | Descriptive error message (optional) |
 
 > **Important:** Each element in `dataItems` contains the data object wrapped in a `"data"` field. The `data.type` field identifies the concrete object type (e.g. `scheduleItem`). See each data type's documentation for the full structure.
 
 ### Status codes (`code`)
 
-| Code | Description |
-|--------|-------------|
-| `OK` | Message processed correctly |
-| `CLIENT_ERR` | Client error (malformed request, invalid data) |
-| `SERVER_ERR` | Server error (internal error) |
-| `QUEUED` | Message queued for asynchronous processing |
+`code` is informative. Fill it in according to the HTTP code you return:
+
+| Code | HTTP | When |
+|--------|:----:|--------|
+| `OK` | `200` | Request handled, with or without data |
+| `CLIENT_ERR` | `4xx` | Request your system cannot process (for example, malformed) |
+| `SERVER_ERR` | `5xx` | Internal error in your system |
 
 ### HTTP codes
 
 | Code | Meaning |
 |--------|-------------|
 | `200` | Data returned correctly (may be an empty list) |
-| `400` | Malformed request |
-| `401` | Unauthorized |
+| `400` | Malformed request or invalid parameters |
+| `401` | Unauthorized (invalid or expired token) |
 | `403` | Forbidden (no permissions) |
-| `404` | Person not found. DENA treats it as an error, not as an absence of data |
+| `404` | Do not use. No data or person not registered: `200` with `dataItems: []` |
 | `500` | Internal error |
 | `503` | Service unavailable |
 
-DENA treats any response with an HTTP code other than `200` as an error and does not read its body. When there is no data, respond `200` with an empty `dataItems`.
+!!! warning "DENA only looks at the HTTP code"
+
+    `200` is success; any other code (including other `2xx`) is an error. DENA does not read the body of errors or the `code` field. If there is no data or the person is not in your system, respond `200` with `dataItems: []` ([details](./endpoint-data-retrieve.md#response-with-no-data-http-200)).
 
 ---
 
